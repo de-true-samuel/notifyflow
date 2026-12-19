@@ -1,0 +1,29 @@
+# LEARNING — Engineering Journal
+
+> Per `directing-an-ai-coding-agent.md` §16.6: after each session, add 3 short lines (`Learned`, `Mistake`, `Next time`). You own understanding every line you ship.
+
+## Concepts to Master by Milestone
+
+- **M1 (Walking Skeleton):** Why `GET /health` (liveness) differs from `GET /ready` (readiness); how `uv.lock` guarantees reproducible builds.
+- **M2 (Ingestion & Outbox):** The **dual-write problem**; why `SELECT ... FOR UPDATE SKIP LOCKED` prevents concurrent relay collisions; canonical JSON hashing for idempotency conflicts.
+- **M3 (Rules, Prefs, Templates):** Why `SandboxedEnvironment` + `StrictUndefined` matter; why immutable template versioning protects in-flight retries; preference timing trade-offs.
+- **M4 (Workers & Providers):** Redis Streams consumer groups vs pub/sub vs lists; what PEL (Pending Entries List) and `XAUTOCLAIM` do after a crash; why `XACK` must follow DB commit.
+- **M5 (Retries, DLQ, Rate Limiting):** Exponential backoff + jitter (thundering herd prevention); `Retry-After` RFC formats; atomic Redis Lua scripts; **why exactly-once external delivery is impossible from a DB transaction alone**.
+- **M6 (Webhooks & Failover):** `HMAC-SHA256` signature + replay timestamp protection; constant-time comparison (`hmac.compare_digest`); SSRF & DNS rebinding; circuit breaker states (`HEALTHY` / `DEGRADED` / `UNHEALTHY`).
+- **M7 (Observability):** Correlation IDs via `contextvars`; Prometheus counter vs histogram vs gauge; W3C `traceparent` propagation across async boundaries.
+- **M8 (Failure Proofs & Auth):** Why testing failure paths proves more than happy paths; `SHA-256` API-key hashing vs `Fernet` symmetric encryption (when to hash vs encrypt!).
+- **M9 (Load Testing):** Throughput vs latency (`p50`/`p95`/`p99`); Amdahl's law / contention points when worker scaling stops being linear.
+
+## Session Entries
+
+### 2026-12-19 — M0 Documentation & Architecture Setup
+- **Learned:** Separating `SPEC.md` (WHAT), `ARCHITECTURE.md` (HOW), `RELIABILITY_AND_FAILURE_MODES.md` (failure invariants), and `Proposed (Default)` ADRs prevents an AI agent from silently inventing critical distributed-systems trade-offs.
+- **Mistake:** *(None yet — project hasn't entered coding; watch out for scope creep across M0–M9!)*
+- **Next time:** Confirm `OQ-1`–`OQ-5` and flip core ADRs to `Accepted` *before* issuing Task `T-1`, and run one task per fresh session.
+
+<!-- Copy this template after each coding session:
+### YYYY-MM-DD — T-x <title>
+- **Learned:**
+- **Mistake:**
+- **Next time:**
+-->
