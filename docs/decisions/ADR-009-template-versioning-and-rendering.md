@@ -1,7 +1,7 @@
 # ADR-009: Immutable Versioned Templates & Sandboxed Jinja2
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)` — *Owner must confirm `OQ-6` (seed-only in MVP vs CRUD)*
+- **Status:** `Accepted` (2026-12-21) — *Owner confirmed seed-only in MVP (`OQ-6`)*
 
 ## Context
 Templates decouple message wording from event ingestion. Editing a template in place must never break or mutate an in-flight retry of an older notification (`FR-7`). Rendering user-supplied event payloads also introduces Server-Side Template Injection (SSTI) and XSS risks if done carelessly.

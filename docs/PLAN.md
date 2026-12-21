@@ -143,7 +143,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Quiet-hour timezones.
 - **Verify:** `uv run pytest tests/unit/test_preferences.py tests/integration/test_preferences_api.py`
 
-#### T-11: Versioned Sandboxed Jinja2 Templates & Seeding
+- [x] **T-11: Versioned Sandboxed Jinja2 Templates & Seeding**
 - **Implements:** `FR-7`, `NFR-6`
 - **Depends on:** `T-3`, **confirm `OQ-3`, `OQ-6`, `ADR-009`**
 - **Goal:** Safe Jinja2 renderer (`SandboxedEnvironment`, `StrictUndefined`, autoescape) + idempotent `v1` template seeding + read-only `GET /templates`.
@@ -394,7 +394,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/service.py`, `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | ✅ Implemented (`T-8`; chaos suite in `T-32`) |
 | `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `config/rules/default.yaml`, `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | 🔄 Partial (`T-9` done; fan-out in `T-13`) |
 | `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `schemas/preferences.py`, `notifications/preferences.py`, `api/routes/preferences.py` | `test_preferences.py`, `test_preferences_api.py`, `test_webhook_rl_and_prefs.py` | 🔄 API done (`T-10`; worker hooks in `T-13`/`T-26`) |
-| `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py` | 🔄 Schema done (`T-3`) |
+| `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py`, `api/routes/templates.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py` | 🔄 Templates done (`T-11`; pinning in `T-13`) |
 | `FR-8` | Template CRUD API *(Could)* | `T-35` | `api/routes/templates.py` | `test_templates_api.py` | ⏳ Deferred |
 | `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py` | `test_migrations.py`, `test_state_machine.py` | 🔄 Schema done (`T-3`) |
 | `FR-10` | Notification GET / retry / cancel APIs | `T-18`, `T-32` | `api/routes/notifications.py`, `notifications/service.py` | `test_notifications_api.py` | ⏳ Pending |
@@ -416,7 +416,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_worker_crash_xautoclaim.py` | ⏳ Pending |
 | `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_channel_isolation_dlq.py` | ⏳ Pending |
 | `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py`, `schemas/events.py` | `test_health_and_errors.py`, `test_event_schemas.py` | ✅ Implemented (`T-1`, `T-5`) |
-| `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `templates/renderer.py` | `test_security.py`, `test_auth.py`, `test_ssrf.py`, `test_template_renderer.py` | 🔄 Partial (`T-4` done) |
+| `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `templates/renderer.py` | `test_security.py`, `test_auth.py`, `test_ssrf.py`, `test_template_renderer.py` | 🔄 Partial (`T-4`, `T-11` done) |
 | `NFR-7` | Horizontal scaling & benchmark | `T-17`, `T-25`, `T-34` | `docker-compose.yml`, `scripts/loadtest/` | `TESTING_AND_LOAD.md` table | ⏳ Pending |
 | `NFR-8` | Fast unit / real integration suites | `T-1`, `T-2`, `T-32` | `tests/` | `tests/unit/`, `tests/integration/test_ready.py` | 🔄 Partial (`T-1`, `T-2` done) |
 | `NFR-9` | Single-command Docker Compose | `T-2`, `T-17`, `T-25`, `T-30` | `docker-compose.yml`, `Dockerfile` | `test_ready.py`, manual Compose + `curl.exe` smoke check | 🔄 Partial (`T-2` stack healthy) |

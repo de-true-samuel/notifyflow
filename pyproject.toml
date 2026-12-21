@@ -12,6 +12,7 @@ dependencies = [
     "alembic",
     "asyncpg",
     "fastapi",
+    "jinja2",
     "pydantic-settings",
     "pyyaml",
     "redis",

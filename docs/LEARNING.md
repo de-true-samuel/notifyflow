@@ -71,6 +71,11 @@
 - **Mistake:** Multi-line `Literal[...]` formatting in `core/config.py` tripped `ruff format --check` (fixed via `uv run ruff format`).
 - **Next time:** Confirm `ADR-009` and explicit `jinja2` dependency before coding `T-11`.
 
+### 2026-12-21 — T-11 Versioned Sandboxed Jinja2 Templates & Seeding
+- **Learned:** Using separate `SandboxedEnvironment` instances (`autoescape=True` for HTML email bodies, `autoescape=False` for plain-text subjects/SMS/push) prevents XSS without double-escaping `&` in text channels; `StrictUndefined` turns missing variables into immediate non-retryable `TemplateRenderError`s.
+- **Mistake:** Tried switching branches while `ADR-009` edits were unstaged; resolved cleanly with `git stash push -u` / `git stash pop`.
+- **Next time:** Always merge/branch *before* editing files for the next task.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

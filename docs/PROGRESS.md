@@ -74,8 +74,15 @@
   - Added `default_preference_missing_policy` (`core/config.py`), `schemas/preferences.py` (rejects `security + enabled=false` with `422`), `notifications/preferences.py` (policy matrix, idempotent PG upsert, `should_deliver_notification`), layer-pure `api/routes/preferences.py`, and mounted router in `main.py`.
   - Verified: `100 passed`, `ruff check`, `ruff format --check` (78 files), `mypy src tests scripts/create_api_key.py` (47 files).
 
+- **T-11 (Versioned Sandboxed Jinja2 Templates & Seeding — complete):**
+  - Merged `feat/t-10-user-preferences` into `main` (fast-forward) and pushed `origin/main` (`4c64e73`); branched `feat/t-11-templates`.
+  - Flipped **`ADR-009`** (immutable versioned templates, seed-only in MVP, sandboxed Jinja2) to `Accepted`.
+  - Added dep: `jinja2 3.1.6`.
+  - Implemented `templates/renderer.py` (`SandboxedEnvironment`, `StrictUndefined`, HTML autoescape for `email`), `templates/seed.py` (7 default `v1` templates matching `config/rules/default.yaml`, idempotent `seed_default_templates`, `resolve_template`, `list_templates`), `schemas/templates.py`, layer-pure `api/routes/templates.py` (`GET /templates`, `admin` scope), and mounted router in `main.py`.
+  - Verified: `109 passed in 31.26s`, `ruff check`, `ruff format --check` (85 files), `mypy src tests scripts/create_api_key.py` (54 files).
+
 ## In Progress
-- None (`T-10` closed; awaiting owner OK on `T-11` plan & `ADR-009` confirmation before coding versioned sandboxed Jinja2 templates).
+- None (`T-11` closed; awaiting owner OK on `T-12` plan before coding notification lifecycle state machine).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -83,6 +90,7 @@
 - **`ADR-003`:** Transactional Outbox (`outbox_events` + `FOR UPDATE SKIP LOCKED` relay).
 - **`ADR-004`:** At-Least-Once delivery semantics with 3-layer idempotency (`Accepted` 2026-12-21).
 - **`ADR-005` / `OQ-2` / `OQ-4`:** Dual-check preference evaluation (fan-out + pre-send); mandatory `security` cannot be opted out (`Accepted` 2026-12-21).
+- **`ADR-009` / `OQ-6`:** Immutable versioned templates in PostgreSQL, seed-only in MVP, rendered via Jinja2 `SandboxedEnvironment` + `StrictUndefined` + HTML autoescape (`Accepted` 2026-12-21).
 - **`ADR-011` / `OQ-8`:** Hashed API keys (`SHA-256`) with single-tenant RBAC scopes (`producer`, `preferences`, `admin`).
 - **`OQ-2`–`OQ-7`, `OQ-9`:** Accepted proposed defaults in `docs/SPEC.md` §8 (no `recipients` table in `T-3`).
 - **ID Generation (`T-1`):** Stdlib Crockford Base32 monotonic ULID (no `python-ulid`).
@@ -91,15 +99,15 @@
 - **Test HTTP Client (`T-1`):** Use `httpx2` in `dev` deps instead of `httpx` to avoid `starlette 1.11.2` deprecation warning in `TestClient`.
 
 ## Pending Owner Confirmations (Before Later Tasks)
-- Remaining ADRs (`ADR-006`–`ADR-010`, `ADR-012`) are still `Proposed (Default)` — confirm before the task that locks each one in (`T-11`, `T-15`, `T-19`, `T-21`, `T-22`, `T-28`).
+- Remaining ADRs (`ADR-006`, `ADR-007`, `ADR-008`, `ADR-010`, `ADR-012`) are still `Proposed (Default)` — confirm before the task that locks each one in (`T-15`, `T-19`, `T-21`, `T-22`, `T-28`).
 - Approve `aiosmtplib` before `T-16` and `cryptography` before `T-22`.
 
 ## Known Issues / Tech Debt
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-10-user-preferences` into `main` (or branch `T-11` off it).
-2. Present **`T-11` plan** (versioned sandboxed Jinja2 renderer, `v1` seeding, read-only `GET /templates`, `jinja2` dep & `ADR-009` confirmation) and wait for owner OK before coding.
+1. Optionally merge `feat/t-11-templates` into `main` (or branch `T-12` off it).
+2. Present **`T-12` plan** (`notifications/state_machine.py` — 8-state enum & transition guard) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).
