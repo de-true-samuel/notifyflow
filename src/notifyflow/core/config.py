@@ -52,6 +52,15 @@ class Settings(BaseSettings):
         "allow_transactional"
     )
 
+    # Email / SMTP (T-16)
+    smtp_host: str = "localhost"
+    smtp_port: int = 1025
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_use_tls: bool = False
+    email_from_address: str = "noreply@notifyflow.local"
+    email_timeout_seconds: float = 10.0
+
     # Health probes (T-2)
     health_check_timeout_seconds: float = 2.0
 

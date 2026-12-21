@@ -192,7 +192,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** SMTP, HTTP webhooks, failover circuit breaker.
 - **Verify:** `uv run pytest tests/unit/test_mock_providers.py`
 
-#### T-16: `SmtpEmailProvider` (Mailpit Integration)
+- [x] **T-16: `SmtpEmailProvider` (Mailpit Integration)**
 - **Implements:** `FR-12`
 - **Depends on:** `T-2`, `T-15`
 - **Goal:** Async SMTP delivery to Mailpit (or configurable SMTP server) using rendered subject/body.
@@ -399,7 +399,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py`, `events/processor.py` | `test_migrations.py`, `test_state_machine.py`, `test_event_processor.py` | 🔄 Fan-out done (`T-13`; worker transitions in `T-17`) |
 | `FR-10` | Notification GET / retry / cancel APIs | `T-18`, `T-32` | `api/routes/notifications.py`, `notifications/service.py` | `test_notifications_api.py` | ⏳ Pending |
 | `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/event_worker.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | 🔄 Base + event worker done (`T-14`) |
-| `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py` | 🔄 Protocols + mocks done (`T-15`) |
+| `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py` | 🔄 Email SMTP + mocks done (`T-16`; webhook in `T-24`) |
 | `FR-13` | Provider failover *(Should)* | `T-27`, `T-32` | `providers/failover.py` | `test_failover.py`, `test_provider_failover.py` | ⏳ Pending |
 | `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py` | `test_retry.py`, `test_retries_and_dlq.py` | ⏳ Pending |
 | `FR-15` | Dead-letter queue & replay | `T-20`, `T-30`, `T-32` | `reliability/dlq.py`, `api/routes/admin.py` | `test_channel_isolation_dlq.py` | ⏳ Pending |

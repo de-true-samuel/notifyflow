@@ -9,6 +9,7 @@ description = "Event-driven notification platform (FastAPI + PostgreSQL + Redis 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "aiosmtplib",
     "alembic",
     "asyncpg",
     "fastapi",

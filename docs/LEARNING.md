@@ -96,6 +96,11 @@
 - **Mistake:** None — clean first-try green (`126 passed`, 67 files typed).
 - **Next time:** Request explicit owner approval for `aiosmtplib` before starting `T-16` (`SmtpEmailProvider`).
 
+### 2026-12-21 — T-16 SmtpEmailProvider (Mailpit Integration)
+- **Learned:** Sending MIME messages with both plain-text and HTML parts via `aiosmtplib.send(..., start_tls=use_tls)` works cleanly against Mailpit (`:1025`) and classifies `4xx`/transport errors as retryable while treating permanent `5xx` SMTP errors as non-retryable.
+- **Mistake:** `httpx2.AsyncClient.delete()` does not accept `json=` directly (unlike `httpx`); cleanup uses `client.request("DELETE", ..., json=...)`.
+- **Next time:** Remember `httpx2` signature differences when building `HttpWebhookProvider` or test helpers.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**
