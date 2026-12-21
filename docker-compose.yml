@@ -91,6 +91,22 @@ services:
       redis:
         condition: service_healthy
 
+  worker-events:
+    build: .
+    restart: unless-stopped
+    command: ["python", "-m", "notifyflow.workers.event_worker"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-notifyflow}:${POSTGRES_PASSWORD:-notifyflow_dev_password}@postgres:5432/${POSTGRES_DB:-notifyflow}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   redis_data:

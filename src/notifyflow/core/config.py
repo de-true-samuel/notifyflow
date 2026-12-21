@@ -33,9 +33,14 @@ class Settings(BaseSettings):
     db_pool_size: int = 10
     db_max_overflow: int = 20
 
-    # Redis (T-2 / T-8)
+    # Redis (T-2 / T-8 / T-14)
     redis_url: str = "redis://localhost:6379/0"
     redis_stream_maxlen: int = 100000
+    redis_consumer_claim_idle_ms: int = 30000
+    redis_block_ms: int = 2000
+
+    # Worker concurrency (T-14)
+    worker_concurrency: int = 4
 
     # Outbox relay (T-8)
     outbox_poll_interval_seconds: float = 0.5

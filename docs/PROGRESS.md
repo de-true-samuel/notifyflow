@@ -93,8 +93,14 @@
   - Implemented `src/notifyflow/events/processor.py` (`process_event` fanning events into pinned `notifications` + `outbox_events` atomically via `ON CONFLICT (idempotency_key) DO NOTHING`, preference suppression, missing recipient isolation, scheduled `PENDING` vs immediate `QUEUED`, webhook deferral to `T-24`).
   - Verified: `116 passed in 32.08s`, `ruff check`, `ruff format --check` (89 files), `mypy src tests scripts/create_api_key.py` (58 files).
 
+- **T-14 (Redis Streams Consumer Base & Event Worker — complete):**
+  - Merged `feat/t-13-event-processor` into `main` (fast-forward) and pushed `origin/main` (`a1a1869`); branched `feat/t-14-stream-consumer`.
+  - No new dependencies added.
+  - Added stream consumer settings (`core/config.py`), `workers/base.py` (`StreamConsumer` with idempotent `XGROUP CREATE ... MKSTREAM`, `XAUTOCLAIM`, `XREADGROUP`, `XACK` only after handler succeeds, poison-pill DLQ via `XPENDING`, `SIGTERM`/`SIGINT` shutdown), `workers/event_worker.py` (loads YAML rules, seeds default `v1` templates, handles `events:ingest`), `COPY config ./config` in `Dockerfile`, and `worker-events` in `docker-compose.yml`.
+  - Verified: `120 passed in 34.37s`, `ruff check`, `ruff format --check` (92 files), `mypy src tests scripts/create_api_key.py` (61 files), `docker compose config --quiet`.
+
 ## In Progress
-- None (**Milestone `M3` complete**; awaiting owner OK on `T-14` plan before starting `M4` Redis Streams consumer base & first E2E delivery!).
+- None (`T-14` closed; awaiting owner OK on `T-15` plan & `ADR-007` confirmation before coding provider protocols and mock adapters).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -118,8 +124,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-13-event-processor` into `main` (or branch `T-14` off it).
-2. Present **`T-14` plan** (Milestone `M4`: `workers/base.py` Redis Streams consumer with `XREADGROUP`/`XAUTOCLAIM`/graceful shutdown, `workers/event_worker.py`, `Dockerfile` `COPY config ./config`, Compose service) and wait for owner OK before coding.
+1. Optionally merge `feat/t-14-stream-consumer` into `main` (or branch `T-15` off it).
+2. Present **`T-15` plan** (`providers/{base,email,sms,push}.py` protocols + fault-injectable mock adapters, `ADR-007` confirmation) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

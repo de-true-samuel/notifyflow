@@ -174,7 +174,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 
 ### M4: Independent Channel Workers & First End-to-End Delivery
 
-#### T-14: Redis Streams Consumer Base (`XREADGROUP`, `XAUTOCLAIM`, Graceful Shutdown)
+- [x] **T-14: Redis Streams Consumer Base (`XREADGROUP`, `XAUTOCLAIM`, Graceful Shutdown)**
 - **Implements:** `FR-11`, `NFR-3`
 - **Depends on:** `T-2`, `ADR-002`
 - **Goal:** Shared async worker loop handling group creation, claiming, PEL recovery, poison-pill DLQ, and `SIGTERM` shutdown.
@@ -398,7 +398,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-8` | Template CRUD API *(Could)* | `T-35` | `api/routes/templates.py` | `test_templates_api.py` | ⏳ Deferred |
 | `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py`, `events/processor.py` | `test_migrations.py`, `test_state_machine.py`, `test_event_processor.py` | 🔄 Fan-out done (`T-13`; worker transitions in `T-17`) |
 | `FR-10` | Notification GET / retry / cancel APIs | `T-18`, `T-32` | `api/routes/notifications.py`, `notifications/service.py` | `test_notifications_api.py` | ⏳ Pending |
-| `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | ⏳ Pending |
+| `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/event_worker.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | 🔄 Base + event worker done (`T-14`) |
 | `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py` | ⏳ Pending |
 | `FR-13` | Provider failover *(Should)* | `T-27`, `T-32` | `providers/failover.py` | `test_failover.py`, `test_provider_failover.py` | ⏳ Pending |
 | `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py` | `test_retry.py`, `test_retries_and_dlq.py` | ⏳ Pending |
@@ -413,7 +413,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-23` | Grafana + OpenTelemetry *(Should)* | `T-30`, `T-31` | `observability/tracing.py`, `docker/grafana/` | `test_tracing.py` | ⏳ Pending |
 | `NFR-1` | `POST /events` p95 < 50 ms | `T-6`, `T-34` | `api/routes/events.py` | `scripts/loadtest/` | ⏳ Pending |
 | `NFR-2` | Outbox durability across Redis outage | `T-6`, `T-8`, `T-32` | `events/service.py`, `events/outbox.py` | `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | 🔄 Implemented (`T-8`; chaos suite in `T-32`) |
-| `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_worker_crash_xautoclaim.py` | ⏳ Pending |
+| `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `workers/base.py`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | 🔄 Partial (`T-14` PEL/`XAUTOCLAIM` verified) |
 | `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_channel_isolation_dlq.py` | ⏳ Pending |
 | `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py`, `schemas/events.py` | `test_health_and_errors.py`, `test_event_schemas.py` | ✅ Implemented (`T-1`, `T-5`) |
 | `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `templates/renderer.py` | `test_security.py`, `test_auth.py`, `test_ssrf.py`, `test_template_renderer.py` | 🔄 Partial (`T-4`, `T-11` done) |

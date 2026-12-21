@@ -86,6 +86,11 @@
 - **Mistake:** Remember `Dockerfile` still needs `COPY config ./config` when `worker-events` ships in `T-14`.
 - **Next time:** Keep recording `missing_recipient` as `CANCELLED` so a bad push token never blocks email delivery for the same event.
 
+### 2026-12-21 — T-14 Redis Streams Consumer Base & Event Worker
+- **Learned:** Calling `XAUTOCLAIM` before `XREADGROUP` ensures abandoned PEL entries are recovered promptly after crashes, and checking `XPENDING` `times_delivered` lets `StreamConsumer` move poison-pill messages to `notifications:dlq` and `XACK` them instead of looping forever.
+- **Mistake:** None during implementation — all 120 tests, `ruff`, `mypy`, and `docker compose config` passed on the first run.
+- **Next time:** Confirm `ADR-007` before implementing provider protocols and mock adapters in `T-15`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**
