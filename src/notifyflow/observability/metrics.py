@@ -5,12 +5,16 @@ Exposes all required NotifyFlow metrics on ``GET /metrics`` in Prometheus text f
 
 from __future__ import annotations
 
+from threading import Thread
+from wsgiref.simple_server import WSGIServer
+
 from prometheus_client import (
     CONTENT_TYPE_LATEST,
     CollectorRegistry,
     Counter,
     Histogram,
     generate_latest,
+    start_http_server,
 )
 
 REGISTRY = CollectorRegistry(auto_describe=True)
@@ -82,3 +86,12 @@ PROVIDER_REQUESTS_TOTAL = Counter(
 def render_metrics() -> tuple[bytes, str]:
     """Serialize the NotifyFlow Prometheus registry in exposition text format."""
     return generate_latest(REGISTRY), CONTENT_TYPE_LATEST
+
+
+def start_worker_metrics_server(
+    port: int,
+    *,
+    addr: str = "0.0.0.0",
+) -> tuple[WSGIServer, Thread]:
+    """Start an internal HTTP scrape server exposing the NotifyFlow Prometheus registry."""
+    return start_http_server(port, addr=addr, registry=REGISTRY)

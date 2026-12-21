@@ -83,6 +83,7 @@ class Settings(BaseSettings):
     # Observability (T-30 / T-31)
     prometheus_enabled: bool = True
     prometheus_metrics_path: str = "/metrics"
+    worker_metrics_port: int = 9101
     otel_enabled: bool = False
     otel_service_name: str = "notifyflow"
     otel_exporter_otlp_endpoint: str = "http://localhost:4317"

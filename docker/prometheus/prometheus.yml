@@ -8,3 +8,13 @@ scrape_configs:
     static_configs:
       - targets:
           - api:8000
+
+  - job_name: notifyflow-workers
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - worker-events:9101
+          - worker-email:9101
+          - worker-sms:9101
+          - worker-push:9101
+          - worker-webhook:9101

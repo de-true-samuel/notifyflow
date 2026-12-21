@@ -24,6 +24,7 @@ from notifyflow.events.processor import process_event
 from notifyflow.events.service import EVENTS_INGEST_STREAM
 from notifyflow.notifications.rules import RuleEngine
 from notifyflow.observability.logging import configure_logging
+from notifyflow.observability.metrics import start_worker_metrics_server
 from notifyflow.schemas.preferences import PreferencePolicy
 from notifyflow.templates.seed import seed_default_templates
 from notifyflow.workers.base import (
@@ -74,6 +75,11 @@ async def run_event_worker() -> None:
     redis_client = create_redis_client(settings)
 
     consumer_name = f"event-{socket.gethostname()}-{os.getpid()}"
+    metrics_server = None
+    if settings.prometheus_enabled and settings.worker_metrics_port > 0:
+        metrics_server, _ = start_worker_metrics_server(settings.worker_metrics_port)
+        logger.info("Event worker metrics server listening on :%d", settings.worker_metrics_port)
+
     logger.info(
         "Event worker started (consumer=%s stream=%s group=%s)",
         consumer_name,
@@ -107,6 +113,9 @@ async def run_event_worker() -> None:
         await consumer.run_forever(stop_event)
     finally:
         logger.info("Event worker shutting down cleanly.")
+        if metrics_server is not None:
+            metrics_server.shutdown()
+            metrics_server.server_close()
         await redis_client.aclose()
         await engine.dispose()
 

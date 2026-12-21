@@ -20,6 +20,17 @@ def test_prometheus_config_scrapes_api_metrics() -> None:
     targets = api_job["static_configs"][0]["targets"]
     assert "api:8000" in targets
 
+    workers_job = next(j for j in scrape_configs if j["job_name"] == "notifyflow-workers")
+    assert workers_job["metrics_path"] == "/metrics"
+    worker_targets = set(workers_job["static_configs"][0]["targets"])
+    assert worker_targets == {
+        "worker-events:9101",
+        "worker-email:9101",
+        "worker-sms:9101",
+        "worker-push:9101",
+        "worker-webhook:9101",
+    }
+
 
 @pytest.mark.unit
 def test_grafana_provisioning_and_dashboard_panels() -> None:

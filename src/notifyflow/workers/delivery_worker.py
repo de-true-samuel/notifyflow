@@ -39,6 +39,16 @@ from notifyflow.notifications.state_machine import (
     transition_status,
 )
 from notifyflow.observability.logging import configure_logging
+from notifyflow.observability.metrics import (
+    DELIVERY_LATENCY_SECONDS,
+    NOTIFICATIONS_DELIVERED_TOTAL,
+    NOTIFICATIONS_DLQ_TOTAL,
+    NOTIFICATIONS_FAILED_TOTAL,
+    NOTIFICATIONS_RETRIED_TOTAL,
+    PROVIDER_REQUESTS_TOTAL,
+    QUEUE_LATENCY_SECONDS,
+    start_worker_metrics_server,
+)
 from notifyflow.providers.base import ChannelProvider, DeliveryRequest
 from notifyflow.providers.email import MockEmailProvider, SmtpEmailProvider
 from notifyflow.providers.failover import FailoverProvider
@@ -158,6 +168,8 @@ async def process_delivery(
                 notification_id=notification_id,
             )
             notification.status = sending_status.value
+            wait_seconds = max(0.0, (started_at - notification.updated_at).total_seconds())
+            QUEUE_LATENCY_SECONDS.labels(channel=notification.channel).observe(wait_seconds)
 
         notification.updated_at = started_at
 
@@ -293,6 +305,16 @@ async def process_delivery(
     latency_ms = int((time.monotonic() - t0) * 1000)
     completed_at = utc_now()
 
+    DELIVERY_LATENCY_SECONDS.labels(channel=channel, provider=result.provider).observe(
+        max(0.0, latency_ms / 1000.0)
+    )
+    status_label = str(result.response_code) if result.response_code is not None else "error"
+    PROVIDER_REQUESTS_TOTAL.labels(
+        channel=channel,
+        provider=result.provider,
+        status_code=status_label,
+    ).inc()
+
     classification = classify_delivery_outcome(
         response_code=result.response_code,
         error_code=result.error_code,
@@ -368,6 +390,23 @@ async def process_delivery(
             row.status_reason = classification.reason
             row.last_error = result.error_message
             outcome = "retrying"
+
+    if result.ok:
+        NOTIFICATIONS_DELIVERED_TOTAL.labels(channel=channel, provider=result.provider).inc()
+    elif dlq_reason is not None:
+        NOTIFICATIONS_FAILED_TOTAL.labels(
+            channel=channel,
+            provider=result.provider,
+            reason=dlq_reason,
+        ).inc()
+        NOTIFICATIONS_DLQ_TOTAL.labels(channel=channel, reason=dlq_reason).inc()
+    else:
+        NOTIFICATIONS_FAILED_TOTAL.labels(
+            channel=channel,
+            provider=result.provider,
+            reason=classification.reason,
+        ).inc()
+        NOTIFICATIONS_RETRIED_TOTAL.labels(channel=channel, provider=result.provider).inc()
 
     # --- Post-TX: Publish DLQ reference (DB truth already committed) ---
     if dlq_reason is not None and redis_client is not None:
@@ -469,6 +508,13 @@ async def _record_template_failure(
         row.last_error = error_message
         row.updated_at = completed_at
 
+    NOTIFICATIONS_FAILED_TOTAL.labels(
+        channel=channel,
+        provider=provider_name,
+        reason="template_render_error",
+    ).inc()
+    NOTIFICATIONS_DLQ_TOTAL.labels(channel=channel, reason="template_render_error").inc()
+
     if redis_client is not None:
         await push_to_dlq(
             redis_client,
@@ -548,6 +594,14 @@ async def run_delivery_worker(channel: SupportedWorkerChannel) -> None:
     stream = f"notifications:{channel}"
     group = f"{channel}-workers"
     consumer_name = f"{channel}-{socket.gethostname()}-{os.getpid()}"
+    metrics_server = None
+    if settings.prometheus_enabled and settings.worker_metrics_port > 0:
+        metrics_server, _ = start_worker_metrics_server(settings.worker_metrics_port)
+        logger.info(
+            "Delivery worker (%s) metrics server listening on :%d",
+            channel,
+            settings.worker_metrics_port,
+        )
 
     logger.info(
         "Delivery worker started (channel=%s provider=%s consumer=%s)",
@@ -591,6 +645,9 @@ async def run_delivery_worker(channel: SupportedWorkerChannel) -> None:
         await consumer.run_forever(stop_event)
     finally:
         logger.info("Delivery worker (%s) shutting down cleanly.", channel)
+        if metrics_server is not None:
+            metrics_server.shutdown()
+            metrics_server.server_close()
         await redis_client.aclose()
         await engine.dispose()
 

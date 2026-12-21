@@ -21,6 +21,7 @@ from notifyflow.db.models import Event, Notification, OutboxEvent, WebhookEndpoi
 from notifyflow.notifications.preferences import should_deliver_notification
 from notifyflow.notifications.rules import RuleEngine
 from notifyflow.notifications.state_machine import NotificationStatus
+from notifyflow.observability.metrics import NOTIFICATIONS_CREATED_TOTAL
 from notifyflow.observability.tracing import inject_traceparent
 from notifyflow.reliability.idempotency import build_notification_idempotency_key
 from notifyflow.schemas.preferences import PreferencePolicy
@@ -167,6 +168,7 @@ async def process_event(
                         skipped += 1
                         continue
                     created += 1
+                    NOTIFICATIONS_CREATED_TOTAL.labels(channel="webhook").inc()
                     if whk_status is NotificationStatus.QUEUED:
                         queued += 1
                         whk_outbox_payload: dict[str, Any] = {
@@ -273,6 +275,7 @@ async def process_event(
                 continue
 
             created += 1
+            NOTIFICATIONS_CREATED_TOTAL.labels(channel=rule.channel).inc()
             if status is NotificationStatus.QUEUED:
                 queued += 1
                 outbox_payload: dict[str, Any] = {

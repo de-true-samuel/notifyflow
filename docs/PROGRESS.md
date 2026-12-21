@@ -229,8 +229,15 @@
   - Added runnable HTTP demo script `scripts/demo.py` (`httpx2`) and updated `README.md` with MVP status, architecture summary, Compose profiles, and verification commands.
   - Verified: **`223 passed in 47.44s`** (full unit + integration + failure suite, 0 warnings), `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py scripts/demo.py`, `docker compose --profile dev --profile monitoring config -q`.
 
+- **Live Stack Hardening (`fix/compose-migrate-and-worker-metrics` — complete!):**
+  - Added `COPY alembic.ini ./` & `COPY alembic ./alembic` to `Dockerfile` and a one-shot `migrate` service (`alembic upgrade head`, `restart: "no"`) in `docker-compose.yml` gating `api` + all 7 workers on `service_completed_successfully`.
+  - Wired all remaining `FR-22` metrics: `notifications_created_total` (`events/processor.py`), `notifications_delivered_total`, `notifications_failed_total`, `notifications_retried_total`, `notifications_dlq_total`, `delivery_latency_seconds`, `queue_latency_seconds`, `provider_requests_total` (`workers/delivery_worker.py`).
+  - Added `WORKER_METRICS_PORT` (`9101` default) and `start_worker_metrics_server()` (stdlib `prometheus_client.start_http_server`, zero new deps) in `event_worker.py` and `delivery_worker.py`; added `notifyflow-workers` scrape targets (`worker-events`, `worker-email`, `worker-sms`, `worker-push`, `worker-webhook`) in `docker/prometheus/prometheus.yml`; pinned explicit `uid: Prometheus` in Grafana datasource YAML; fixed Panel 2 PromQL (`or vector(0)` + `clamp_min(..., 1e-9)` so low-RPS zero-failure states report `1.0`).
+  - Added `tests/integration/test_worker_metrics.py` and expanded `tests/unit/test_monitoring_config.py`.
+  - Verified live: wiped `notifyflow_postgres_data`, ran `docker compose --profile dev --profile monitoring up --build -d --wait` (`migrate` upgraded `-> 001_initial_schema` & exited 0; all 13 long-running containers healthy), ran `scripts/demo.py` twice (`POST /events 202` → Mailpit SMTP `250 OK` in `48 ms` → `DELIVERED` + `mock_push`), verified all 6 Prometheus targets `up`, non-empty PromQL series across `events_received_total`/`notifications_created_total`/`notifications_delivered_total`/`delivery_latency_seconds`/`queue_latency_seconds`/`provider_requests_total`, Grafana `/api/health` (`ok`), and live `/api/ds/query` across all 5 dashboard panels (Panel 2 returns `1.0` after fix).
+
 ## In Progress
-- None — **MVP (`T-1`–`T-33`, Milestones `M0`–`M8`, all `12/12` ADRs) is COMPLETE!** Optional `M9` (`T-34`–`T-38`) awaits explicit owner request.
+- None — **MVP (`T-1`–`T-33`) + live-stack migration & worker-metrics hardening are complete and merged to `main`!** Optional `M9` (`T-34`–`T-38`) awaits explicit owner request.
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -257,8 +264,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-33-audit-demo` into `main` (fast-forward) and rebuild/smoke-test the live Docker stack (`docker compose up --build -d`).
-2. Optional `M9` stretch tasks (`T-34` load benchmark, `T-35` template CRUD, `T-36` webhook secret rotation, `T-37` sandbox external adapter, `T-38` lightweight admin HTML view) — only on explicit owner request.
+1. Optional `M9` stretch tasks (`T-34` load benchmark, `T-35` template CRUD, `T-36` webhook secret rotation, `T-37` sandbox external adapter, `T-38` lightweight admin HTML view) — only on explicit owner request.
+2. Optional: merge `chore/tech-debt-cleanup` (`outbox_worker` shared signal handler, `Retry-After` `nan`/`inf` guard, CI `mypy` + `scripts/`), add PG/Redis services to CI, and wire `notifications_dlq_total` for `StreamConsumer` poison-pill DLQs.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

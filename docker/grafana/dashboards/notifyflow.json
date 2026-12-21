@@ -34,7 +34,7 @@
       "datasource": { "type": "prometheus", "uid": "Prometheus" },
       "targets": [
         {
-          "expr": "sum(rate(notifications_delivered_total[5m])) / clamp_min(sum(rate(notifications_delivered_total[5m])) + sum(rate(notifications_failed_total[5m])), 1)",
+          "expr": "sum(rate(notifications_delivered_total[5m])) / clamp_min(sum(rate(notifications_delivered_total[5m])) + (sum(rate(notifications_failed_total[5m])) or vector(0)), 1e-9)",
           "legendFormat": "success ratio"
         }
       ]

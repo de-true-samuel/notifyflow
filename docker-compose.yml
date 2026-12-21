@@ -42,6 +42,19 @@ services:
       timeout: 5s
       retries: 5
 
+  migrate:
+    build: .
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-notifyflow}:${POSTGRES_PASSWORD:-notifyflow_dev_password}@postgres:5432/${POSTGRES_DB:-notifyflow}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   api:
     build: .
     restart: unless-stopped
@@ -58,6 +71,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       mailpit:
@@ -88,6 +103,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
@@ -103,6 +120,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   worker-events:
     build: .
@@ -114,9 +133,12 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-notifyflow}:${POSTGRES_PASSWORD:-notifyflow_dev_password}@postgres:5432/${POSTGRES_DB:-notifyflow}
       REDIS_URL: redis://redis:6379/0
+      WORKER_METRICS_PORT: "9101"
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
@@ -132,9 +154,12 @@ services:
       REDIS_URL: redis://redis:6379/0
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
+      WORKER_METRICS_PORT: "9101"
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       mailpit:
@@ -150,9 +175,12 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-notifyflow}:${POSTGRES_PASSWORD:-notifyflow_dev_password}@postgres:5432/${POSTGRES_DB:-notifyflow}
       REDIS_URL: redis://redis:6379/0
+      WORKER_METRICS_PORT: "9101"
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
@@ -166,9 +194,12 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-notifyflow}:${POSTGRES_PASSWORD:-notifyflow_dev_password}@postgres:5432/${POSTGRES_DB:-notifyflow}
       REDIS_URL: redis://redis:6379/0
+      WORKER_METRICS_PORT: "9101"
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
@@ -182,9 +213,12 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-notifyflow}:${POSTGRES_PASSWORD:-notifyflow_dev_password}@postgres:5432/${POSTGRES_DB:-notifyflow}
       REDIS_URL: redis://redis:6379/0
+      WORKER_METRICS_PORT: "9101"
     depends_on:
       postgres:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
 
