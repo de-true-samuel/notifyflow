@@ -119,4 +119,7 @@ def test_parse_retry_after_integer_http_date_and_edge_cases() -> None:
         parse_retry_after("Wed, 21 Oct 2026 07:20:00 GMT", now=now, max_delay_seconds=300.0) == 0.0
     )
     assert parse_retry_after("not-a-date", now=now, max_delay_seconds=300.0) is None
+    assert parse_retry_after("nan", now=now, max_delay_seconds=300.0) is None
+    assert parse_retry_after("inf", now=now, max_delay_seconds=300.0) is None
+    assert parse_retry_after("-inf", now=now, max_delay_seconds=300.0) is None
     assert parse_retry_after(None, now=now, max_delay_seconds=300.0) is None

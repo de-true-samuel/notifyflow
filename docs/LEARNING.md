@@ -191,6 +191,11 @@
 - **Mistake:** One print string in `scripts/demo.py` hit 101 characters (`E501`).
 - **Next time:** When rebuilding the live Compose stack, remember `docker compose up --build -d` updates `notifyflow-api-1` and launches all new workers (`worker-outbox`, `worker-events`, `worker-scheduler`, `worker-email`, `worker-sms`, `worker-push`, `worker-webhook`).
 
+### 2026-12-21 — Minor Tech-Debt Cleanup (`chore/tech-debt-cleanup`)
+- **Learned:** Setting an explicit `uid: Prometheus` in Grafana's provisioned datasource YAML ensures dashboard panels referencing `"uid": "Prometheus"` resolve reliably on first boot instead of hitting a random generated UID.
+- **Mistake:** `parse_retry_after` previously accepted `nan`/`inf`/`-inf` strings via `float()`; fixed with `math.isfinite()`.
+- **Next time:** Consider adding PostgreSQL + Redis service containers to `.github/workflows/ci.yml` so `tests/integration` and `tests/failure` also run on every PR.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

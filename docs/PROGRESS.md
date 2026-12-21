@@ -230,7 +230,7 @@
   - Verified: **`223 passed in 47.44s`** (full unit + integration + failure suite, 0 warnings), `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py scripts/demo.py`, `docker compose --profile dev --profile monitoring config -q`.
 
 ## In Progress
-- None — **MVP (`T-1`–`T-33`, Milestones `M0`–`M8`, all `12/12` ADRs) is COMPLETE!** Optional `M9` (`T-34`–`T-38`) awaits explicit owner request.
+- None — **MVP (`T-1`–`T-33`, Milestones `M0`–`M8`, all `12/12` ADRs) is merged to `main` (`abbfc73`)**, and minor tech-debt cleanup is committed on `chore/tech-debt-cleanup` (`outbox_worker` shared signal handler, `parse_retry_after` `nan`/`inf` guard, CI `mypy` + `scripts/` + `chore/**`, Grafana datasource `uid: Prometheus`). Optional `M9` (`T-34`–`T-38`) awaits explicit owner request.
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
