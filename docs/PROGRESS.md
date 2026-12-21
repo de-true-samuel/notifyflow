@@ -131,8 +131,14 @@
   - Added retry settings (`core/config.py`) and `src/notifyflow/reliability/retry.py` (`classify_delivery_outcome`, `parse_retry_after`, `compute_retry_delay`).
   - Verified: `161 passed in 39.10s`, `ruff check`, `ruff format --check` (107 files), `mypy src tests scripts/create_api_key.py` (76 files).
 
+- **T-20 (Dead-Letter Queue & Worker Retry/DLQ Integration — complete):**
+  - Merged `feat/t-19-retry-engine` into `main` (fast-forward) and pushed `origin/main` (`a80355d`); branched `feat/t-20-retries-dlq`.
+  - No new dependencies added.
+  - Added `src/notifyflow/reliability/dlq.py` (`DLQ_STREAM`, best-effort post-TX `push_to_dlq`) and wired non-blocking `RETRYING` + `next_retry_at`, `Retry-After`, `DEAD_LETTER` + DLQ emission (incl. template failures), and `SENDING` reclaim recovery into `workers/delivery_worker.py`.
+  - Verified: `164 passed` (incl. `429 Retry-After`, exhausted retries, permanent `400`, template error DLQ, and `SENDING` reclaim), `ruff check`, `ruff format --check` (109 files), `mypy src tests scripts/create_api_key.py` (78 files).
+
 ## In Progress
-- None (`T-19` closed; awaiting owner OK on `T-20` plan before wiring DLQ + non-blocking `RETRYING` into `delivery_worker.py`).
+- None (`T-20` closed; awaiting owner OK on `T-21` plan & `ADR-010` confirmation before coding the Redis atomic Lua rate limiter).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -158,8 +164,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-19-retry-engine` into `main` (or branch `T-20` off it).
-2. Present **`T-20` plan** (`reliability/dlq.py`, wire retries + `next_retry_at` + `notifications:dlq` + `SENDING` reclaim into `delivery_worker.py`) and wait for owner OK before coding.
+1. Optionally merge `feat/t-20-retries-dlq` into `main` (or branch `T-21` off it).
+2. Present **`T-21` plan** (Redis atomic Lua rate limiter per provider & destination, `ADR-010` confirmation) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

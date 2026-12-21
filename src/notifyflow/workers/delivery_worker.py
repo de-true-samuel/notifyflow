@@ -1,4 +1,7 @@
-"""Generic per-channel delivery worker for email, sms, and push (T-17, FR-9, FR-11, FR-12).
+"""Generic per-channel delivery worker for email, sms, and push.
+
+Integrates non-blocking retry scheduling (next_retry_at), HTTP/error classification,
+DLQ emission, and SENDING crash-recovery reclaim (T-17, T-20, FR-9, FR-11, FR-12, FR-14, FR-15).
 
 Run with:
     python -m notifyflow.workers.delivery_worker --channel email
@@ -14,8 +17,10 @@ import os
 import socket
 import time
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Literal
 
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from notifyflow.core.clock import utc_now
@@ -34,6 +39,8 @@ from notifyflow.providers.base import ChannelProvider, DeliveryRequest
 from notifyflow.providers.email import MockEmailProvider, SmtpEmailProvider
 from notifyflow.providers.push import MockPushProvider
 from notifyflow.providers.sms import MockSmsProvider
+from notifyflow.reliability.dlq import DLQ_STREAM, push_to_dlq
+from notifyflow.reliability.retry import classify_delivery_outcome, compute_retry_delay
 from notifyflow.schemas.preferences import PreferencePolicy
 from notifyflow.templates.renderer import TemplateRenderError, render_notification_template
 from notifyflow.workers.base import (
@@ -44,7 +51,7 @@ from notifyflow.workers.base import (
 
 logger = logging.getLogger(__name__)
 
-OutcomeKind = Literal["delivered", "skipped", "cancelled", "failed", "dead_letter"]
+OutcomeKind = Literal["delivered", "skipped", "cancelled", "retrying", "dead_letter"]
 SupportedWorkerChannel = Literal["email", "sms", "push"]
 
 
@@ -65,12 +72,20 @@ async def process_delivery(
     *,
     provider: ChannelProvider,
     preference_policy: PreferencePolicy,
+    redis_client: Redis | None = None,
+    dlq_stream: str = DLQ_STREAM,
+    stream_maxlen: int = 100_000,
+    retry_base_delay: float = 2.0,
+    retry_max_delay: float = 300.0,
+    retry_jitter_enabled: bool = True,
 ) -> DeliveryOutcome:
     """Execute delivery for a single notification with short non-blocking DB transactions.
 
-    TX 1: Lock row, skip terminal states, re-check preferences (ADR-005), transition to SENDING.
+    TX 1: Lock row, skip terminal/DLQ states, re-check preferences (ADR-005), mark SENDING
+          (also resumes cleanly if reclaimed while already SENDING after a worker crash).
     Outside TX: Render pinned template and call external provider.
-    TX 2: Append ``delivery_attempts`` row and persist final status.
+    TX 2: Append ``delivery_attempts`` row and transition to DELIVERED, RETRYING, or DEAD_LETTER.
+    Post-TX: On DEAD_LETTER, push reference to ``notifications:dlq`` (best effort).
     """
     started_at = utc_now()
 
@@ -82,35 +97,34 @@ async def process_delivery(
             return DeliveryOutcome(notification_id=notification_id, outcome="skipped")
 
         current_status = NotificationStatus(notification.status)
-        if current_status in TERMINAL_STATES:
+        if current_status in TERMINAL_STATES or current_status is NotificationStatus.DEAD_LETTER:
             return DeliveryOutcome(notification_id=notification_id, outcome="skipped")
 
-        if current_status is NotificationStatus.DEAD_LETTER:
-            return DeliveryOutcome(notification_id=notification_id, outcome="skipped")
+        if current_status is not NotificationStatus.SENDING:
+            if notification.user_id is not None and not await should_deliver_notification(
+                session,
+                notification.user_id,
+                notification.channel,
+                notification.category,
+                policy=preference_policy,
+            ):
+                new_status = transition_status(
+                    current_status,
+                    NotificationStatus.CANCELLED,
+                    notification_id=notification_id,
+                )
+                notification.status = new_status.value
+                notification.status_reason = "suppressed_by_preference"
+                notification.updated_at = utc_now()
+                return DeliveryOutcome(notification_id=notification_id, outcome="cancelled")
 
-        if notification.user_id is not None and not await should_deliver_notification(
-            session,
-            notification.user_id,
-            notification.channel,
-            notification.category,
-            policy=preference_policy,
-        ):
-            new_status = transition_status(
+            sending_status = transition_status(
                 current_status,
-                NotificationStatus.CANCELLED,
+                NotificationStatus.SENDING,
                 notification_id=notification_id,
             )
-            notification.status = new_status.value
-            notification.status_reason = "suppressed_by_preference"
-            notification.updated_at = utc_now()
-            return DeliveryOutcome(notification_id=notification_id, outcome="cancelled")
+            notification.status = sending_status.value
 
-        sending_status = transition_status(
-            current_status,
-            NotificationStatus.SENDING,
-            notification_id=notification_id,
-        )
-        notification.status = sending_status.value
         notification.updated_at = started_at
 
         event = await session.get(Event, notification.event_id)
@@ -131,14 +145,19 @@ async def process_delivery(
 
     # --- Render template outside DB lock ---
     if template_body is None:
-        render_error = "Missing pinned template for notification."
         return await _record_template_failure(
             session_factory,
             notification_id=notification_id,
+            event_id=event_id,
+            channel=channel,
+            recipient=recipient,
             attempt_number=attempt_number,
             provider_name=provider.name,
             started_at=started_at,
-            error_message=render_error,
+            error_message="Missing pinned template for notification.",
+            redis_client=redis_client,
+            dlq_stream=dlq_stream,
+            stream_maxlen=stream_maxlen,
         )
 
     try:
@@ -152,10 +171,16 @@ async def process_delivery(
         return await _record_template_failure(
             session_factory,
             notification_id=notification_id,
+            event_id=event_id,
+            channel=channel,
+            recipient=recipient,
             attempt_number=attempt_number,
             provider_name=provider.name,
             started_at=started_at,
             error_message=f"{exc.code}: {exc.message}",
+            redis_client=redis_client,
+            dlq_stream=dlq_stream,
+            stream_maxlen=stream_maxlen,
         )
 
     # --- Call external provider outside DB lock ---
@@ -172,6 +197,15 @@ async def process_delivery(
     result = await provider.send(request)
     latency_ms = int((time.monotonic() - t0) * 1000)
     completed_at = utc_now()
+
+    classification = classify_delivery_outcome(
+        response_code=result.response_code,
+        error_code=result.error_code,
+    )
+    # Honor explicit non-retryable signal from provider (e.g., SMTP 5xx)
+    is_permanent = classification.kind == "permanent" or (not result.ok and not result.retryable)
+
+    dlq_reason: str | None = None
 
     # --- TX 2: Persist delivery attempt & transition lifecycle state ---
     async with session_factory() as session, session.begin():
@@ -205,30 +239,57 @@ async def process_delivery(
             )
             row.status = target.value
             row.delivered_at = completed_at
+            row.next_retry_at = None
             row.status_reason = None
             row.last_error = None
             outcome: OutcomeKind = "delivered"
-        elif not result.retryable or attempt_number >= max_attempts:
+        elif is_permanent or attempt_number >= max_attempts:
             target = transition_status(
                 row.status,
                 NotificationStatus.DEAD_LETTER,
                 notification_id=notification_id,
             )
             row.status = target.value
-            row.status_reason = (
-                "non_retryable_error" if not result.retryable else "max_attempts_exhausted"
-            )
+            row.next_retry_at = None
+            dlq_reason = classification.reason if is_permanent else "max_attempts_exhausted"
+            row.status_reason = dlq_reason
             row.last_error = result.error_message
             outcome = "dead_letter"
         else:
+            delay_seconds = compute_retry_delay(
+                attempt_number,
+                base_delay=retry_base_delay,
+                max_delay=retry_max_delay,
+                jitter_enabled=retry_jitter_enabled,
+                retry_after_seconds=result.retry_after_seconds,
+            )
             target = transition_status(
                 row.status,
-                NotificationStatus.FAILED,
+                NotificationStatus.RETRYING,
                 notification_id=notification_id,
             )
             row.status = target.value
+            row.next_retry_at = completed_at + timedelta(seconds=delay_seconds)
+            row.status_reason = classification.reason
             row.last_error = result.error_message
-            outcome = "failed"
+            outcome = "retrying"
+
+    # --- Post-TX: Publish DLQ reference (DB truth already committed) ---
+    if dlq_reason is not None and redis_client is not None:
+        await push_to_dlq(
+            redis_client,
+            notification_id=notification_id,
+            event_id=event_id,
+            channel=channel,
+            recipient=recipient,
+            provider=result.provider,
+            reason=dlq_reason,
+            last_error=result.error_message,
+            response_code=result.response_code,
+            attempt_count=attempt_number,
+            stream_name=dlq_stream,
+            maxlen=stream_maxlen,
+        )
 
     return DeliveryOutcome(
         notification_id=notification_id,
@@ -243,15 +304,18 @@ async def _record_template_failure(
     session_factory: async_sessionmaker[AsyncSession],
     *,
     notification_id: str,
+    event_id: str,
+    channel: str,
+    recipient: str,
     attempt_number: int,
     provider_name: str,
-    started_at: object,
+    started_at: datetime,
     error_message: str,
+    redis_client: Redis | None,
+    dlq_stream: str,
+    stream_maxlen: int,
 ) -> DeliveryOutcome:
-    from datetime import datetime
-
     completed_at = utc_now()
-    started_dt = started_at if isinstance(started_at, datetime) else completed_at
     async with session_factory() as session, session.begin():
         row = await session.get(Notification, notification_id, with_for_update=True)
         if row is None:
@@ -268,7 +332,7 @@ async def _record_template_failure(
                 response_code=None,
                 latency_ms=0,
                 error=error_message,
-                started_at=started_dt,
+                started_at=started_at,
                 completed_at=completed_at,
             )
         )
@@ -279,9 +343,26 @@ async def _record_template_failure(
             notification_id=notification_id,
         )
         row.status = target.value
+        row.next_retry_at = None
         row.status_reason = "template_render_error"
         row.last_error = error_message
         row.updated_at = completed_at
+
+    if redis_client is not None:
+        await push_to_dlq(
+            redis_client,
+            notification_id=notification_id,
+            event_id=event_id,
+            channel=channel,
+            recipient=recipient,
+            provider=provider_name,
+            reason="template_render_error",
+            last_error=error_message,
+            response_code=None,
+            attempt_count=attempt_number,
+            stream_name=dlq_stream,
+            maxlen=stream_maxlen,
+        )
 
     return DeliveryOutcome(
         notification_id=notification_id,
@@ -349,6 +430,11 @@ async def run_delivery_worker(channel: SupportedWorkerChannel) -> None:
                 notification_id,
                 provider=provider,
                 preference_policy=settings.default_preference_missing_policy,
+                redis_client=redis_client,
+                stream_maxlen=settings.redis_stream_maxlen,
+                retry_base_delay=settings.retry_base_delay_seconds,
+                retry_max_delay=settings.retry_max_delay_seconds,
+                retry_jitter_enabled=settings.retry_jitter_enabled,
             )
 
         consumer = StreamConsumer(

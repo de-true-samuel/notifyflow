@@ -116,6 +116,11 @@
 - **Mistake:** One line in `retry.py` exceeded 100 chars (fixed with `ruff format`).
 - **Next time:** Wire `notifications:dlq`, `RETRYING` + `next_retry_at`, and `SENDING` reclaim cleanly in `T-20`.
 
+### 2026-12-21 — T-20 Dead-Letter Queue & Worker Retry/DLQ Integration
+- **Learned:** Committing `DEAD_LETTER` to PostgreSQL *before* calling `XADD notifications:dlq` ensures DB audit state is never lost if Redis briefly drops, and resuming already-`SENDING` rows cleanly solves crash-recovery `XAUTOCLAIM` replays.
+- **Mistake:** Test expected `"http_400"` while `MockSmsProvider` sets `error_code="BAD_REQUEST"`, which classifies as `"bad_request"`.
+- **Next time:** Confirm `ADR-010` before implementing the atomic Redis Lua rate limiter in `T-21`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**
