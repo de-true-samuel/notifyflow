@@ -15,6 +15,7 @@ from notifyflow.core.config import get_settings
 from notifyflow.db.redis import create_redis_client
 from notifyflow.db.session import create_engine, create_session_factory
 from notifyflow.events.outbox import relay_outbox_batch
+from notifyflow.observability.logging import configure_logging
 
 logger = logging.getLogger(__name__)
 
@@ -29,10 +30,7 @@ def _install_signal_handlers(stop_event: asyncio.Event) -> None:
 async def run_outbox_worker() -> None:
     """Continuously relay unpublished outbox rows to Redis Streams until stopped."""
     settings = get_settings()
-    logging.basicConfig(
-        level=settings.log_level.upper(),
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
-    )
+    configure_logging(settings.log_level, settings.log_format)
 
     stop_event = asyncio.Event()
     _install_signal_handlers(stop_event)

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import time
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
@@ -19,11 +21,15 @@ from notifyflow.core.errors import register_exception_handlers
 from notifyflow.core.ids import generate_id
 from notifyflow.db.redis import check_redis_health, create_redis_client
 from notifyflow.db.session import check_db_health, create_engine, create_session_factory
+from notifyflow.observability.logging import configure_logging, log_context
+
+http_logger = logging.getLogger("notifyflow.http")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Create and configure a FastAPI application instance."""
     resolved_settings = settings if settings is not None else get_settings()
+    configure_logging(resolved_settings.log_level, resolved_settings.log_format)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -66,7 +72,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         incoming = request.headers.get("x-request-id", "").strip()
         request_id = incoming if incoming else generate_id("req")
         request.state.request_id = request_id
-        response = await call_next(request)
+        t0 = time.monotonic()
+        with log_context(request_id=request_id):
+            response = await call_next(request)
+            latency_ms = int((time.monotonic() - t0) * 1000)
+            http_logger.info(
+                "%s %s -> %d",
+                request.method,
+                request.url.path,
+                response.status_code,
+                extra={
+                    "method": request.method,
+                    "path": request.url.path,
+                    "status_code": response.status_code,
+                    "latency_ms": latency_ms,
+                },
+            )
         response.headers["X-Request-ID"] = request_id
         return response
 

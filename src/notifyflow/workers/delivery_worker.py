@@ -38,6 +38,7 @@ from notifyflow.notifications.state_machine import (
     NotificationStatus,
     transition_status,
 )
+from notifyflow.observability.logging import configure_logging
 from notifyflow.providers.base import ChannelProvider, DeliveryRequest
 from notifyflow.providers.email import MockEmailProvider, SmtpEmailProvider
 from notifyflow.providers.failover import FailoverProvider
@@ -532,10 +533,7 @@ def build_default_provider(channel: SupportedWorkerChannel, settings: Settings) 
 async def run_delivery_worker(channel: SupportedWorkerChannel) -> None:
     """Consume ``notifications:{channel}`` stream until stopped."""
     settings = get_settings()
-    logging.basicConfig(
-        level=settings.log_level.upper(),
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
-    )
+    configure_logging(settings.log_level, settings.log_format)
 
     stop_event = asyncio.Event()
     install_signal_handlers(stop_event)

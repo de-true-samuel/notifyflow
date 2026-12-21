@@ -17,6 +17,7 @@ from redis.asyncio import Redis
 from redis.exceptions import ResponseError
 
 from notifyflow.core.clock import format_utc_iso, utc_now
+from notifyflow.observability.logging import log_context
 
 logger = logging.getLogger(__name__)
 
@@ -155,53 +156,57 @@ class StreamConsumer:
         return messages
 
     async def _process_message(self, message: StreamMessage) -> None:
-        try:
-            await self._handler(message)
-        except Exception as exc:
-            deliveries = await _get_delivery_count(
-                self._redis,
-                self._stream,
-                self._group,
-                message.message_id,
-            )
-            error_text = str(exc)[:_MAX_ERROR_LENGTH]
-            if deliveries >= self._max_deliveries:
-                dlq_fields: dict[Any, Any] = {
-                    "stream": self._stream,
-                    "group": self._group,
-                    "message_id": message.message_id,
-                    "reason": "poison_pill",
-                    "deliveries": str(deliveries),
-                    "error": error_text,
-                    "failed_at": format_utc_iso(utc_now()),
-                }
-                for key in ("event_id", "notification_id"):
-                    if key in message.fields:
-                        dlq_fields[key] = message.fields[key]
-                await self._redis.xadd(
-                    self._dlq_stream,
-                    dlq_fields,
-                    maxlen=self._stream_maxlen,
-                    approximate=True,
-                )
-                await self._redis.xack(self._stream, self._group, message.message_id)
-                logger.error(
-                    "Poison-pill message moved to DLQ stream=%s msg=%s deliveries=%d: %s",
+        with log_context(
+            event_id=message.fields.get("event_id"),
+            notification_id=message.fields.get("notification_id"),
+        ):
+            try:
+                await self._handler(message)
+            except Exception as exc:
+                deliveries = await _get_delivery_count(
+                    self._redis,
                     self._stream,
+                    self._group,
                     message.message_id,
-                    deliveries,
-                    error_text,
                 )
+                error_text = str(exc)[:_MAX_ERROR_LENGTH]
+                if deliveries >= self._max_deliveries:
+                    dlq_fields: dict[Any, Any] = {
+                        "stream": self._stream,
+                        "group": self._group,
+                        "message_id": message.message_id,
+                        "reason": "poison_pill",
+                        "deliveries": str(deliveries),
+                        "error": error_text,
+                        "failed_at": format_utc_iso(utc_now()),
+                    }
+                    for key in ("event_id", "notification_id"):
+                        if key in message.fields:
+                            dlq_fields[key] = message.fields[key]
+                    await self._redis.xadd(
+                        self._dlq_stream,
+                        dlq_fields,
+                        maxlen=self._stream_maxlen,
+                        approximate=True,
+                    )
+                    await self._redis.xack(self._stream, self._group, message.message_id)
+                    logger.error(
+                        "Poison-pill message moved to DLQ stream=%s msg=%s deliveries=%d: %s",
+                        self._stream,
+                        message.message_id,
+                        deliveries,
+                        error_text,
+                    )
+                else:
+                    logger.warning(
+                        "Handler failed for stream=%s msg=%s deliveries=%d (left in PEL): %s",
+                        self._stream,
+                        message.message_id,
+                        deliveries,
+                        error_text,
+                    )
             else:
-                logger.warning(
-                    "Handler failed for stream=%s msg=%s deliveries=%d (left in PEL): %s",
-                    self._stream,
-                    message.message_id,
-                    deliveries,
-                    error_text,
-                )
-        else:
-            await self._redis.xack(self._stream, self._group, message.message_id)
+                await self._redis.xack(self._stream, self._group, message.message_id)
 
     async def run_once(self) -> int:
         """Reclaim idle PEL entries (if any) or read new messages, processing each."""

@@ -321,7 +321,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Recurring cron campaigns.
 - **Verify:** `uv run pytest tests/integration/test_scheduler.py`
 
-#### T-29: Structured JSON Logging with Correlation IDs & Secret Redaction
+- [x] **T-29: Structured JSON Logging with Correlation IDs & Secret Redaction**
 - **Implements:** `FR-21`, `NFR-6`
 - **Depends on:** `T-1`
 - **Goal:** Single-line JSON logger binding `request_id`, `event_id`, `notification_id`, `channel`, `provider`, `attempt`, `latency_ms` via `contextvars` with header/secret redaction.
@@ -408,7 +408,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-18` | API-key auth & RBAC scopes | `T-4` | `db/models.py` (`api_keys`), `core/security.py`, `api/deps.py`, `scripts/create_api_key.py` | `test_migrations.py`, `test_security.py`, `test_auth.py` | ✅ Implemented (`T-4`) |
 | `FR-19` | Scheduled notifications *(Should)* | `T-28` | `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_scheduler.py` | ✅ Implemented (`T-28`) |
 | `FR-20` | Admin inspection APIs | `T-30` | `api/routes/admin.py` | `test_admin_and_metrics.py` | ⏳ Pending |
-| `FR-21` | Structured JSON logging | `T-29` | `observability/logging.py` | `test_logging.py` | ⏳ Pending |
+| `FR-21` | Structured JSON logging | `T-29` | `observability/logging.py`, `main.py`, `workers/*.py` | `test_logging.py` | ✅ Implemented (`T-29`) |
 | `FR-22` | Prometheus `/metrics` | `T-30` | `observability/metrics.py` | `test_admin_and_metrics.py` | ⏳ Pending |
 | `FR-23` | Grafana + OpenTelemetry *(Should)* | `T-30`, `T-31` | `observability/tracing.py`, `docker/grafana/` | `test_tracing.py` | ⏳ Pending |
 | `NFR-1` | `POST /events` p95 < 50 ms | `T-6`, `T-34` | `api/routes/events.py` | `scripts/loadtest/` | ⏳ Pending |

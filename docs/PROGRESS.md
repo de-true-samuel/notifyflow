@@ -192,8 +192,15 @@
   - Added `scheduler_poll_interval_seconds` (`1.0`) and `scheduler_batch_size` (`100`) to `core/config.py`, implemented `src/notifyflow/notifications/scheduler.py` (`promote_due_notifications` promoting due `PENDING` and `RETRYING` rows to `QUEUED` + atomic `outbox_events` insert, preserving `scheduled_at` and clearing `next_retry_at`), `src/notifyflow/workers/scheduler_worker.py`, and `worker-scheduler` in `docker-compose.yml`.
   - Verified: `205 passed` (incl. `test_scheduler.py` concurrent 20-row `SKIP LOCKED`, future/cancelled exclusion, and `RETRYING` → scheduler → outbox → `DELIVERED`), `docker compose --profile dev config -q`, `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
 
+- **T-29 (Structured JSON Logging with Correlation IDs & Secret Redaction — complete!):**
+  - Merged `feat/t-28-scheduler-worker` into `main` (fast-forward) and pushed `origin/main` (`cb8d2d0`); branched `feat/t-29-structured-logging`.
+  - No new dependencies added (pure stdlib `logging`, `json`, `re`, `contextvars`).
+  - Added `src/notifyflow/observability/{__init__,logging}.py` (`JsonLogFormatter`, `log_context`, `get_log_context`, `redact_mapping`, `redact_value`, `configure_logging` replacing only its named `"notifyflow"` handler so test/host capture handlers stay intact).
+  - Updated `src/notifyflow/main.py` (`configure_logging`, `log_context(request_id=...)`, HTTP completion log with `method`, `path`, `status_code`, `latency_ms`), `src/notifyflow/workers/base.py` (binds `event_id`/`notification_id` per stream message), and all 4 worker entrypoints (`outbox_worker`, `event_worker`, `delivery_worker`, `scheduler_worker`) to use `configure_logging`.
+  - Verified: `209 passed` (`test_logging.py` + full suite), `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
+
 ## In Progress
-- None (`T-28` closed; awaiting owner OK on `T-29` plan for structured JSON logging with correlation IDs and secret redaction).
+- None (`T-29` closed; awaiting owner OK on `T-30` plan for Prometheus `/metrics`, 4 `/admin/*` endpoints, and optional Grafana provisioning).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -220,8 +227,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Merge `feat/t-28-scheduler-worker` into `main` (fast-forward) and branch `feat/t-29-structured-logging` off `main`.
-2. Present **`T-29` plan** (structured JSON logging with correlation IDs & secret redaction) and wait for owner OK before coding.
+1. Merge `feat/t-29-structured-logging` into `main` (fast-forward) and branch `feat/t-30-metrics-admin` off `main`.
+2. Present **`T-30` plan** (Prometheus `/metrics`, 4 `/admin/*` endpoints, and Compose monitoring profile — deciding whether to split `T-30a`/`T-30b` and worker scrape design) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

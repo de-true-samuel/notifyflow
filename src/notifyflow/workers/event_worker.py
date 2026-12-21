@@ -23,6 +23,7 @@ from notifyflow.db.session import create_engine, create_session_factory
 from notifyflow.events.processor import process_event
 from notifyflow.events.service import EVENTS_INGEST_STREAM
 from notifyflow.notifications.rules import RuleEngine
+from notifyflow.observability.logging import configure_logging
 from notifyflow.schemas.preferences import PreferencePolicy
 from notifyflow.templates.seed import seed_default_templates
 from notifyflow.workers.base import (
@@ -61,10 +62,7 @@ async def handle_event_message(
 async def run_event_worker() -> None:
     """Initialize rules, seed default templates, and consume ``events:ingest``."""
     settings = get_settings()
-    logging.basicConfig(
-        level=settings.log_level.upper(),
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
-    )
+    configure_logging(settings.log_level, settings.log_format)
 
     rule_engine = RuleEngine.from_yaml(settings.rules_config_path)
 

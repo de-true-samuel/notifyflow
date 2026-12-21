@@ -13,6 +13,7 @@ import logging
 from notifyflow.core.config import get_settings
 from notifyflow.db.session import create_engine, create_session_factory
 from notifyflow.notifications.scheduler import promote_due_notifications
+from notifyflow.observability.logging import configure_logging
 from notifyflow.workers.base import install_signal_handlers
 
 logger = logging.getLogger(__name__)
@@ -21,10 +22,7 @@ logger = logging.getLogger(__name__)
 async def run_scheduler_worker() -> None:
     """Continuously promote due scheduled and retrying notifications until stopped."""
     settings = get_settings()
-    logging.basicConfig(
-        level=settings.log_level.upper(),
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
-    )
+    configure_logging(settings.log_level, settings.log_format)
 
     stop_event = asyncio.Event()
     install_signal_handlers(stop_event)

@@ -161,6 +161,11 @@
 - **Mistake:** Test fixture for the `reminder` template omitted `title` (caught by `StrictUndefined` rendering failure → `DEAD_LETTER`).
 - **Next time:** Build single-line structured JSON logging with `contextvars` correlation IDs and secret redaction in `T-29`.
 
+### 2026-12-21 — T-29 Structured JSON Logging & Secret Redaction
+- **Learned:** Tagging our root `StreamHandler` with `set_name("notifyflow")` and replacing only matching handlers avoids duplicate JSON lines in production without wiping out `pytest`'s `caplog` capture handler.
+- **Mistake:** Initially called `root.handlers.clear()`, which caused `caplog.records` to be empty even though valid JSON was printed to stdout.
+- **Next time:** Confirm `prometheus-client` dependency and whether to split `T-30` (`T-30a` metrics + `/admin/*` APIs vs `T-30b` Prometheus/Grafana provisioning) before coding.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**
