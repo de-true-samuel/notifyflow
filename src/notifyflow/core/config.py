@@ -33,8 +33,13 @@ class Settings(BaseSettings):
     db_pool_size: int = 10
     db_max_overflow: int = 20
 
-    # Redis (T-2)
+    # Redis (T-2 / T-8)
     redis_url: str = "redis://localhost:6379/0"
+    redis_stream_maxlen: int = 100000
+
+    # Outbox relay (T-8)
+    outbox_poll_interval_seconds: float = 0.5
+    outbox_batch_size: int = 100
 
     # Health probes (T-2)
     health_check_timeout_seconds: float = 2.0

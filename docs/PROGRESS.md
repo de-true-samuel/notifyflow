@@ -55,8 +55,14 @@
   - Added `EventNotificationSummary` and `EventDetailResponse` (`schemas/events.py`), `get_event` (`events/service.py` with `LEFT OUTER JOIN` on `templates`, ordered `created_at ASC, id ASC`), and `GET /events/{event_id}` (`api/routes/events.py`, requiring `producer` or `admin`).
   - Verified: `75 passed in 27.76s`, `ruff check`, `ruff format --check`, `mypy src tests scripts/create_api_key.py` (35 files).
 
+- **T-8 (Transactional Outbox Relay Worker — complete, closes Milestone `M2`!):**
+  - Merged `feat/t-7-get-event` into `main` (fast-forward) and pushed `origin/main` (`1d97c99`); branched `feat/t-8-outbox-relay`.
+  - No new dependencies added.
+  - Added outbox/stream config settings (`core/config.py`), `events/outbox.py` (`relay_outbox_batch` using `FOR UPDATE SKIP LOCKED`, `XADD` with `maxlen`/`approximate=True`, per-row failure tracking & recovery), `workers/outbox_worker.py` (graceful `SIGTERM`/`SIGINT` loop), and `worker-outbox` service in `docker-compose.yml`.
+  - Verified: `78 passed` (incl. 20-row concurrent dual-relay & Redis-down recovery tests), `ruff check`, `ruff format --check` (70 files), `mypy src tests scripts/create_api_key.py` (39 files), `docker compose config --quiet`.
+
 ## In Progress
-- None (`T-7` closed; awaiting owner OK on `T-8` plan before coding the outbox relay worker).
+- None (**Milestone `M2` complete**; awaiting owner OK on `T-9` plan before starting `M3`).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -78,8 +84,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-7-get-event` into `main` (or branch `T-8` off it).
-2. Present **`T-8` plan** (`events/outbox.py`, `workers/outbox_worker.py`, `docker-compose.yml`, `SKIP LOCKED` relay) and wait for owner OK before coding.
+1. Optionally merge `feat/t-8-outbox-relay` into `main` (or branch `T-9` off it).
+2. Present **`T-9` plan** (YAML notification rules engine, `config/rules/default.yaml`, `pyyaml` + `types-PyYAML` dependency check) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

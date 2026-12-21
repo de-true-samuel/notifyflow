@@ -56,6 +56,11 @@
 - **Mistake:** Without ORM `relationship()` definitions, SQLAlchemy flushed child `Notification` inserts before parent `Template` rows in the test fixture (fixed with `await session.flush()`).
 - **Next time:** Flush parent rows explicitly whenever seeding related test fixtures without ORM relationships.
 
+### 2026-12-21 — T-8 Transactional Outbox Relay Worker
+- **Learned:** Holding `FOR UPDATE SKIP LOCKED` row locks while calling `XADD` prevents two concurrent relay workers from claiming the same outbox row; per-row exception handling lets earlier successes keep `published_at` while failed rows record `attempts`/`last_error` cleanly for automatic retry.
+- **Mistake:** `redis 8.2.1` types `xrange()` with an optional/wide union return type, triggering 13 `mypy` errors in the test file until wrapped in a typed `_read_stream()` helper.
+- **Next time:** Put thin typed helpers around `redis.asyncio` stream read commands so tests stay clean under strict `mypy`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**
