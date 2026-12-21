@@ -124,8 +124,15 @@
   - Added `retry_max_attempts` (`core/config.py`), `schemas/notifications.py`, `notifications/service.py` (`get_notification`, `retry_notification` extending `max_attempts = attempt_count + retry_budget` + atomic `outbox_events` insert, `cancel_notification`), layer-pure `api/routes/notifications.py`, and mounted router in `main.py`.
   - Verified: `133 passed in 38.85s`, `ruff check`, `ruff format --check` (105 files), `mypy src tests scripts/create_api_key.py` (74 files).
 
+- **T-19 (Retry Engine, Backoff/Jitter, `Retry-After` & HTTP Classifier — complete):**
+  - Merged `feat/t-18-notifications-api` into `main` (fast-forward) and pushed `origin/main` (`29db6e3`); branched `feat/t-19-retry-engine`.
+  - Flipped **`ADR-006`** (Non-blocking PostgreSQL retries, backoff/jitter/`Retry-After`, DLQ) to `Accepted`.
+  - No new dependencies added.
+  - Added retry settings (`core/config.py`) and `src/notifyflow/reliability/retry.py` (`classify_delivery_outcome`, `parse_retry_after`, `compute_retry_delay`).
+  - Verified: `161 passed in 39.10s`, `ruff check`, `ruff format --check` (107 files), `mypy src tests scripts/create_api_key.py` (76 files).
+
 ## In Progress
-- None (**Milestone `M4` complete**; awaiting owner OK on `T-19` plan & `ADR-006` confirmation before starting Milestone `M5` — Retry engine, backoff/jitter, `Retry-After`, HTTP classifier).
+- None (`T-19` closed; awaiting owner OK on `T-20` plan before wiring DLQ + non-blocking `RETRYING` into `delivery_worker.py`).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -133,6 +140,7 @@
 - **`ADR-003`:** Transactional Outbox (`outbox_events` + `FOR UPDATE SKIP LOCKED` relay).
 - **`ADR-004`:** At-Least-Once delivery semantics with 3-layer idempotency (`Accepted` 2026-12-21).
 - **`ADR-005` / `OQ-2` / `OQ-4`:** Dual-check preference evaluation (fan-out + pre-send); mandatory `security` cannot be opted out (`Accepted` 2026-12-21).
+- **`ADR-006`:** Non-blocking PostgreSQL `next_retry_at` retries with capped exponential backoff + full jitter + `Retry-After` + DB `DEAD_LETTER` + `notifications:dlq` stream (`Accepted` 2026-12-21).
 - **`ADR-007`:** Typed provider `Protocol`s, Mailpit SMTP, mock adapters, and passive failover (`Accepted` 2026-12-21).
 - **`ADR-009` / `OQ-6`:** Immutable versioned templates in PostgreSQL, seed-only in MVP, rendered via Jinja2 `SandboxedEnvironment` + `StrictUndefined` + HTML autoescape (`Accepted` 2026-12-21).
 - **`ADR-011` / `OQ-8`:** Hashed API keys (`SHA-256`) with single-tenant RBAC scopes (`producer`, `preferences`, `admin`).
@@ -143,15 +151,15 @@
 - **Test HTTP Client (`T-1`):** Use `httpx2` in `dev` deps instead of `httpx` to avoid `starlette 1.11.2` deprecation warning in `TestClient`.
 
 ## Pending Owner Confirmations (Before Later Tasks)
-- Remaining ADRs (`ADR-006`, `ADR-008`, `ADR-010`, `ADR-012`) are still `Proposed (Default)` — confirm before the task that locks each one in (`T-19`, `T-21`, `T-22`, `T-28`).
+- Remaining ADRs (`ADR-008`, `ADR-010`, `ADR-012`) are still `Proposed (Default)` — confirm before the task that locks each one in (`T-21`, `T-22`, `T-28`).
 - Approve `aiosmtplib` before `T-16` and `cryptography` before `T-22`.
 
 ## Known Issues / Tech Debt
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-18-notifications-api` into `main` (or branch `T-19` off it).
-2. Present **`T-19` plan** (Milestone `M5`: `reliability/retry.py` backoff/jitter/`Retry-After`/HTTP classifier + `ADR-006` confirmation) and wait for owner OK before coding.
+1. Optionally merge `feat/t-19-retry-engine` into `main` (or branch `T-20` off it).
+2. Present **`T-20` plan** (`reliability/dlq.py`, wire retries + `next_retry_at` + `notifications:dlq` + `SENDING` reclaim into `delivery_worker.py`) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

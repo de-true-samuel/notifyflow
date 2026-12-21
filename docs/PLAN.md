@@ -223,7 +223,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 
 ### M5: Reliability Core — Retries, DLQ & Rate Limiting
 
-#### T-19: Retry Engine, Backoff/Jitter, `Retry-After` & HTTP Classifier
+- [x] **T-19: Retry Engine, Backoff/Jitter, `Retry-After` & HTTP Classifier**
 - **Implements:** `FR-14`
 - **Depends on:** `T-1`, `ADR-006`
 - **Goal:** Pure, thoroughly tested retry scheduling and status classification module matching `RELIABILITY_AND_FAILURE_MODES.md` §4.
@@ -401,7 +401,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/event_worker.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_e2e_email_sms_push.py`, `test_worker_crash_xautoclaim.py` | 🔄 `email`/`sms`/`push` workers done (`T-17`; `webhook` in `T-25`) |
 | `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py` | 🔄 Email SMTP + mocks done (`T-16`; webhook in `T-24`) |
 | `FR-13` | Provider failover *(Should)* | `T-27`, `T-32` | `providers/failover.py` | `test_failover.py`, `test_provider_failover.py` | ⏳ Pending |
-| `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py` | `test_retry.py`, `test_retries_and_dlq.py` | ⏳ Pending |
+| `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py` | `test_retry.py`, `test_retries_and_dlq.py` | 🔄 Pure engine done (`T-19`; worker wiring in `T-20`) |
 | `FR-15` | Dead-letter queue & replay | `T-20`, `T-30`, `T-32` | `reliability/dlq.py`, `api/routes/admin.py` | `test_channel_isolation_dlq.py` | ⏳ Pending |
 | `FR-16` | Webhooks CRUD, HMAC, SSRF, encrypt | `T-22`, `T-23`, `T-24`, `T-25` | `db/models.py` (`webhook_endpoints`), `core/ssrf.py`, `reliability/webhook_signing.py`, `providers/webhook.py` | `test_migrations.py`, `test_ssrf.py`, `test_webhook_signing.py`, `test_e2e_webhook.py` | 🔄 Schema done (`T-3`) |
 | `FR-17` | Per-provider/destination rate limiting | `T-21`, `T-26`, `T-32` | `reliability/rate_limit.py` | `test_rate_limit.py`, `test_rate_limit_and_retry_after.py` | ⏳ Pending |

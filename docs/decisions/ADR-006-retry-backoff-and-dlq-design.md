@@ -1,7 +1,7 @@
 # ADR-006: Retry Backoff, Jitter & DLQ Design
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)`
+- **Status:** `Accepted` (2026-12-21)
 
 ## Context
 External email providers and webhook endpoints fail transiently (`429`, `500`, `502`, `503`, `504`, timeouts) and permanently (`400`, `401`, `403`, `404`, `410`, bad template, SSRF block). Retrying immediately causes thundering herds; retrying forever wastes resources; silently dropping exhausted messages loses critical data.

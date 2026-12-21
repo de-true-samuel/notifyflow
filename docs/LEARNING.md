@@ -111,6 +111,11 @@
 - **Mistake:** None — clean first-try green (`133 passed`, 74 files typed).
 - **Next time:** Confirm `ADR-006` before coding the retry/backoff/`Retry-After` classifier in `T-19`.
 
+### 2026-12-21 — T-19 Retry Engine, Backoff/Jitter, `Retry-After` & HTTP Classifier
+- **Learned:** Separating pure retry math/classification (`retry.py`) with injectable `random.Random` and `now` makes jitter bounds, RFC 7231 HTTP-dates, and the entire status-code matrix deterministically testable with zero sleeps or mocks.
+- **Mistake:** One line in `retry.py` exceeded 100 chars (fixed with `ruff format`).
+- **Next time:** Wire `notifications:dlq`, `RETRYING` + `next_retry_at`, and `SENDING` reclaim cleanly in `T-20`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

@@ -52,8 +52,11 @@ class Settings(BaseSettings):
         "allow_transactional"
     )
 
-    # Retries (T-18)
+    # Retries (T-18 / T-19)
     retry_max_attempts: int = 5
+    retry_base_delay_seconds: float = 2.0
+    retry_max_delay_seconds: float = 300.0
+    retry_jitter_enabled: bool = True
 
     # Email / SMTP (T-16 / T-17)
     email_provider_primary: Literal["smtp", "mock_email"] = "smtp"
