@@ -1,7 +1,7 @@
 # ADR-005: User Preference Evaluation Timing
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)` — *Owner must confirm (`OQ-2`, `OQ-4`)*
+- **Status:** `Accepted` (2026-12-21) — *Owner confirmed dual-check (`OQ-2`) and mandatory `security` (`OQ-4`)*
 
 ## Context
 The scope doc (§10) explicitly highlights a key design trade-off:

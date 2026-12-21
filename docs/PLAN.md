@@ -134,7 +134,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Dynamic rule CRUD API, complex DSL/eval.
 - **Verify:** `uv run pytest tests/unit/test_rules.py`
 
-#### T-10: User Preferences Service & `GET/PUT /users/{id}/preferences`
+- [x] **T-10: User Preferences Service & `GET/PUT /users/{id}/preferences`**
 - **Implements:** `FR-6`
 - **Depends on:** `T-3`, `T-4`, **confirm `OQ-2`, `OQ-4`, `ADR-005`**
 - **Goal:** Persist and evaluate per-user `(channel, category)` preferences with documented default policy.
@@ -393,7 +393,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-3` | `GET /events/{id}` inspection | `T-7` | `api/routes/events.py`, `events/service.py`, `schemas/events.py` | `test_get_event.py` | ✅ Implemented (`T-7`) |
 | `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/service.py`, `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | ✅ Implemented (`T-8`; chaos suite in `T-32`) |
 | `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `config/rules/default.yaml`, `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | 🔄 Partial (`T-9` done; fan-out in `T-13`) |
-| `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `notifications/preferences.py`, `api/routes/preferences.py` | `test_preferences*.py`, `test_webhook_rl_and_prefs.py` | ⏳ Pending |
+| `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `schemas/preferences.py`, `notifications/preferences.py`, `api/routes/preferences.py` | `test_preferences.py`, `test_preferences_api.py`, `test_webhook_rl_and_prefs.py` | 🔄 API done (`T-10`; worker hooks in `T-13`/`T-26`) |
 | `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py` | 🔄 Schema done (`T-3`) |
 | `FR-8` | Template CRUD API *(Could)* | `T-35` | `api/routes/templates.py` | `test_templates_api.py` | ⏳ Deferred |
 | `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py` | `test_migrations.py`, `test_state_machine.py` | 🔄 Schema done (`T-3`) |

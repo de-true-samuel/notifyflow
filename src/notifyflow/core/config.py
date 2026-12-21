@@ -41,8 +41,11 @@ class Settings(BaseSettings):
     outbox_poll_interval_seconds: float = 0.5
     outbox_batch_size: int = 100
 
-    # Rules & preferences (T-9)
+    # Rules & preferences (T-9 / T-10)
     rules_config_path: str = "config/rules/default.yaml"
+    default_preference_missing_policy: Literal["allow_transactional", "allow_all", "deny_all"] = (
+        "allow_transactional"
+    )
 
     # Health probes (T-2)
     health_check_timeout_seconds: float = 2.0

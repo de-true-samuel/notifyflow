@@ -67,14 +67,22 @@
   - Added `config/rules/default.yaml` (`order.created`, `payment.failed`, `payment.completed`, `reminder.scheduled`), `rules_config_path` in `core/config.py`, and `src/notifyflow/notifications/rules.py` (`NotificationRule`, `RuleEngine`, `RuleConfigError`).
   - Verified: `88 passed in 28.64s`, `ruff check`, `ruff format --check` (73 files), `mypy src tests scripts/create_api_key.py` (42 files).
 
+- **T-10 (User Preferences Service & `GET/PUT /users/{id}/preferences` — complete):**
+  - Merged `feat/t-9-rules-engine` into `main` (fast-forward) and pushed `origin/main` (`d6f9abc`); branched `feat/t-10-user-preferences`.
+  - Flipped **`ADR-005`** (dual-check preference evaluation, mandatory `security`) to `Accepted`.
+  - No new dependencies added.
+  - Added `default_preference_missing_policy` (`core/config.py`), `schemas/preferences.py` (rejects `security + enabled=false` with `422`), `notifications/preferences.py` (policy matrix, idempotent PG upsert, `should_deliver_notification`), layer-pure `api/routes/preferences.py`, and mounted router in `main.py`.
+  - Verified: `100 passed`, `ruff check`, `ruff format --check` (78 files), `mypy src tests scripts/create_api_key.py` (47 files).
+
 ## In Progress
-- None (`T-9` closed; awaiting owner OK on `T-10` plan & `ADR-005` confirmation before coding preferences).
+- None (`T-10` closed; awaiting owner OK on `T-11` plan & `ADR-009` confirmation before coding versioned sandboxed Jinja2 templates).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
 - **`ADR-002`:** Redis Streams (`events:ingest`, per-channel streams, `notifications:dlq`).
 - **`ADR-003`:** Transactional Outbox (`outbox_events` + `FOR UPDATE SKIP LOCKED` relay).
 - **`ADR-004`:** At-Least-Once delivery semantics with 3-layer idempotency (`Accepted` 2026-12-21).
+- **`ADR-005` / `OQ-2` / `OQ-4`:** Dual-check preference evaluation (fan-out + pre-send); mandatory `security` cannot be opted out (`Accepted` 2026-12-21).
 - **`ADR-011` / `OQ-8`:** Hashed API keys (`SHA-256`) with single-tenant RBAC scopes (`producer`, `preferences`, `admin`).
 - **`OQ-2`–`OQ-7`, `OQ-9`:** Accepted proposed defaults in `docs/SPEC.md` §8 (no `recipients` table in `T-3`).
 - **ID Generation (`T-1`):** Stdlib Crockford Base32 monotonic ULID (no `python-ulid`).
@@ -83,15 +91,15 @@
 - **Test HTTP Client (`T-1`):** Use `httpx2` in `dev` deps instead of `httpx` to avoid `starlette 1.11.2` deprecation warning in `TestClient`.
 
 ## Pending Owner Confirmations (Before Later Tasks)
-- Remaining ADRs (`ADR-005`–`ADR-010`, `ADR-012`) are still `Proposed (Default)` — confirm before the task that locks each one in (`T-10`, `T-11`, `T-15`, `T-19`, `T-21`, `T-22`, `T-28`).
+- Remaining ADRs (`ADR-006`–`ADR-010`, `ADR-012`) are still `Proposed (Default)` — confirm before the task that locks each one in (`T-11`, `T-15`, `T-19`, `T-21`, `T-22`, `T-28`).
 - Approve `aiosmtplib` before `T-16` and `cryptography` before `T-22`.
 
 ## Known Issues / Tech Debt
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-9-rules-engine` into `main` (or branch `T-10` off it).
-2. Present **`T-10` plan** (User Preferences service & `GET/PUT /users/{id}/preferences`, `ADR-005` confirmation) and wait for owner OK before coding.
+1. Optionally merge `feat/t-10-user-preferences` into `main` (or branch `T-11` off it).
+2. Present **`T-11` plan** (versioned sandboxed Jinja2 renderer, `v1` seeding, read-only `GET /templates`, `jinja2` dep & `ADR-009` confirmation) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

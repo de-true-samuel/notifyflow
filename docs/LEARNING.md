@@ -66,6 +66,11 @@
 - **Mistake:** None during implementation — declaring `pyyaml` explicitly + `types-PyYAML` made strict `mypy` pass on the first run.
 - **Next time:** Confirm `ADR-005` (preference evaluation timing) before coding `T-10`.
 
+### 2026-12-21 — T-10 User Preferences Service & API
+- **Learned:** Rejecting `{"category": "security", "enabled": false}` with `422` at the API boundary (while still overriding in `is_notification_allowed`) gives honest UX AND defense-in-depth if a row is ever modified directly in PostgreSQL.
+- **Mistake:** Multi-line `Literal[...]` formatting in `core/config.py` tripped `ruff format --check` (fixed via `uv run ruff format`).
+- **Next time:** Confirm `ADR-009` and explicit `jinja2` dependency before coding `T-11`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**
