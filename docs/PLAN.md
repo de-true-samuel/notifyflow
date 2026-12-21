@@ -330,7 +330,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Log aggregation backend (Loki/ELK).
 - **Verify:** `uv run pytest tests/unit/test_logging.py`
 
-- [x] **T-30a: Prometheus `/metrics` & 4 `/admin/*` Inspection APIs** *(split per plan; `T-30b` adds Prometheus/Grafana Compose provisioning)*
+- [x] **T-30a: Prometheus `/metrics` & 4 `/admin/*` Inspection APIs** + **T-30b: Prometheus & Grafana Compose Provisioning**
 - **Implements:** `FR-20`, `FR-22`, `FR-23`
 - **Depends on:** `T-17`, `T-20`, `T-27`
 - **Goal:** Expose `/metrics` and all 4 admin inspection endpoints (`/admin/queues`, `/admin/workers`, `/admin/failed-deliveries`, `/admin/providers`), plus Compose monitoring profile. *(If diff exceeds ~6 files, split into `T-30a` metrics+admin and `T-30b` Prometheus/Grafana provisioning.)*
@@ -409,8 +409,8 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-19` | Scheduled notifications *(Should)* | `T-28` | `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_scheduler.py` | ✅ Implemented (`T-28`) |
 | `FR-20` | Admin inspection APIs | `T-30a` | `api/routes/admin.py`, `notifications/admin.py`, `schemas/admin.py` | `test_admin_and_metrics.py` | ✅ Implemented (`T-30a`) |
 | `FR-21` | Structured JSON logging | `T-29` | `observability/logging.py`, `main.py`, `workers/*.py` | `test_logging.py` | ✅ Implemented (`T-29`) |
-| `FR-22` | Prometheus `/metrics` | `T-30a` | `observability/metrics.py`, `main.py`, `events/service.py` | `test_admin_and_metrics.py` | ✅ Implemented (`T-30a`; Grafana in `T-30b`) |
-| `FR-23` | Grafana + OpenTelemetry *(Should)* | `T-30`, `T-31` | `observability/tracing.py`, `docker/grafana/` | `test_tracing.py` | ⏳ Pending |
+| `FR-22` | Prometheus `/metrics` | `T-30a`, `T-30b` | `observability/metrics.py`, `main.py`, `events/service.py`, `docker/prometheus/prometheus.yml` | `test_admin_and_metrics.py`, `test_monitoring_config.py` | ✅ Implemented (`T-30a`, `T-30b`) |
+| `FR-23` | Grafana + OpenTelemetry *(Should)* | `T-30b`, `T-31` | `observability/tracing.py`, `docker/grafana/` | `test_monitoring_config.py`, `test_tracing.py` | 🔄 Grafana provisioned (`T-30b`; OTel in `T-31`) |
 | `NFR-1` | `POST /events` p95 < 50 ms | `T-6`, `T-34` | `api/routes/events.py` | `scripts/loadtest/` | ⏳ Pending |
 | `NFR-2` | Outbox durability across Redis outage | `T-6`, `T-8`, `T-32` | `events/service.py`, `events/outbox.py` | `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | 🔄 Implemented (`T-8`; chaos suite in `T-32`) |
 | `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `workers/base.py`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | 🔄 Partial (`T-14` PEL/`XAUTOCLAIM` verified) |

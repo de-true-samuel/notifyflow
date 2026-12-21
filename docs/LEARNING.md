@@ -171,6 +171,11 @@
 - **Mistake:** `ruff` `B008` flagged `Query(default=...)` parameter defaults (switched cleanly to `Annotated[..., Query(...)]`).
 - **Next time:** Add Prometheus & Grafana provisioning under Compose `--profile monitoring` in `T-30b`.
 
+### 2026-12-21 — T-30b Prometheus & Grafana Compose Provisioning
+- **Learned:** Validating Grafana dashboard JSON and Prometheus scrape YAML in a fast unit test catches typos immediately without pulling multi-hundred-MB monitoring images during CI.
+- **Mistake:** None — clean first-try green (`2 passed` + `docker compose --profile monitoring config -q`).
+- **Next time:** Confirm `opentelemetry-*` dependency preference (or lightweight W3C `traceparent` propagation) before starting `T-31`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

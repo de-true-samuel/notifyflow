@@ -205,8 +205,13 @@
   - Implemented `src/notifyflow/observability/metrics.py` (all 9 `FR-22` metrics on dedicated `REGISTRY` + `render_metrics()`), `src/notifyflow/schemas/admin.py`, `src/notifyflow/notifications/admin.py` (queries Redis Streams `XLEN`/`XINFO GROUPS`/`XINFO CONSUMERS` + PG outbox/`DEAD_LETTER`/rolling `delivery_attempts` health), layer-pure `src/notifyflow/api/routes/admin.py` (AST-verified zero DB/Redis imports, all 4 `/admin/*` routes enforce `admin` scope), `events_received_total` counter in `events/service.py`, `prometheus_enabled`/`prometheus_metrics_path` in `core/config.py`, and mounted `/metrics` + `admin_router` in `main.py`.
   - Verified: `212 passed in 33.97s`, `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
 
+- **T-30b (`[SHOULD]` Prometheus & Grafana Compose Provisioning — complete!):**
+  - Merged `feat/t-30a-metrics-admin` into `main` (fast-forward) and pushed `origin/main` (`5b0068e`); branched `feat/t-30b-monitoring-compose`.
+  - Added `docker/prometheus/prometheus.yml`, `docker/grafana/provisioning/datasources/prometheus.yml`, `docker/grafana/provisioning/dashboards/dashboards.yml`, `docker/grafana/dashboards/notifyflow.json` (5 panels per `FR-23`), and `prometheus` + `grafana` services under `profiles: ["monitoring"]` in `docker-compose.yml` (`grafana_data` volume).
+  - Verified: `test_monitoring_config.py` (`2 passed`), `docker compose --profile monitoring config -q`, `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
+
 ## In Progress
-- None (`T-30a` closed; awaiting owner OK on `T-30b` plan for Prometheus & Grafana provisioning under `--profile monitoring`).
+- None (`T-30b` closed; awaiting owner OK on `T-31` plan — `[SHOULD]` OpenTelemetry distributed tracing, incl. whether to add `opentelemetry-*` deps or keep minimal W3C `traceparent` propagation).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -233,8 +238,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Merge `feat/t-30a-metrics-admin` into `main` (fast-forward) and branch `feat/t-30b-monitoring-compose` off `main`.
-2. Present **`T-30b` plan** (`docker/prometheus/prometheus.yml`, Grafana datasource & dashboard JSON, `prometheus` + `grafana` Compose `--profile monitoring`) and wait for owner OK before coding.
+1. Merge `feat/t-30b-monitoring-compose` into `main` (fast-forward) and branch `feat/t-31-otel-tracing` off `main`.
+2. Present **`T-31` plan** (`[SHOULD]` OpenTelemetry W3C `traceparent` propagation) and wait for owner OK (esp. on any `opentelemetry-*` deps) before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

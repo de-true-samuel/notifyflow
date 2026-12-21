@@ -1,0 +1,86 @@
+{
+  "title": "NotifyFlow Overview",
+  "uid": "notifyflow-overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Notifications / sec",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (event_type) (rate(events_received_total[5m]))",
+          "legendFormat": "events {{event_type}}"
+        },
+        {
+          "expr": "sum by (channel) (rate(notifications_created_total[5m]))",
+          "legendFormat": "created {{channel}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Delivery Success Rate",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        {
+          "expr": "sum(rate(notifications_delivered_total[5m])) / clamp_min(sum(rate(notifications_delivered_total[5m])) + sum(rate(notifications_failed_total[5m])), 1)",
+          "legendFormat": "success ratio"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "p95 Delivery Latency",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, channel, provider) (rate(delivery_latency_seconds_bucket[5m])))",
+          "legendFormat": "{{channel}}/{{provider}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Queue Latency & DLQ",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le, channel) (rate(queue_latency_seconds_bucket[5m])))",
+          "legendFormat": "queue p95 {{channel}}"
+        },
+        {
+          "expr": "sum by (channel, reason) (increase(notifications_dlq_total[5m]))",
+          "legendFormat": "dlq {{channel}} {{reason}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Provider Error Rate",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (channel, provider, status_code) (rate(provider_requests_total[5m]))",
+          "legendFormat": "{{channel}}/{{provider}} {{status_code}}"
+        }
+      ]
+    }
+  ]
+}
