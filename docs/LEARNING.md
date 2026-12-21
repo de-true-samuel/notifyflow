@@ -131,6 +131,11 @@
 - **Mistake:** None — clean first-try green (`184 passed`, 86 files typed).
 - **Next time:** Re-run `validate_webhook_url` immediately before sending in `HttpWebhookProvider` (`T-24`) to guard against DNS rebinding, and disable redirects.
 
+### 2026-12-21 — T-23 Webhook `HMAC-SHA256` Signing & Replay Verification
+- **Learned:** Signing exact `raw_body` bytes prefixed with `"{timestamp}."` prevents JSON re-serialization drift and replay attacks outside the `±300s` window; `hmac.compare_digest` avoids timing leaks.
+- **Mistake:** None — clean first-try green (`187 passed`, 88 files typed).
+- **Next time:** Confirm `httpx2` runtime promotion (vs `httpx`) before coding `HttpWebhookProvider` in `T-24`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

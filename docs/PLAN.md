@@ -263,7 +263,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 
 ### M6: Webhooks Delivery, Local Sink & Provider Failover
 
-#### T-23: Webhook `HMAC-SHA256` Signing & Replay Verification Helper
+- [x] **T-23: Webhook `HMAC-SHA256` Signing & Replay Verification Helper**
 - **Implements:** `FR-16`, `NFR-6`
 - **Depends on:** `T-1`, `ADR-008`
 - **Goal:** Exact signature construction (`v1=<hex(HMAC-SHA256(secret, "{timestamp}.{raw_body}"))>`) + receiver verification helper.
@@ -416,7 +416,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `workers/base.py`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | 🔄 Partial (`T-14` PEL/`XAUTOCLAIM` verified) |
 | `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_e2e_email_sms_push.py`, `test_channel_isolation_dlq.py` | 🔄 Partial (`T-17`; chaos Scenario A in `T-32`) |
 | `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py`, `schemas/events.py` | `test_health_and_errors.py`, `test_event_schemas.py` | ✅ Implemented (`T-1`, `T-5`) |
-| `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `templates/renderer.py` | `test_security.py`, `test_auth.py`, `test_ssrf.py`, `test_webhooks_api.py`, `test_template_renderer.py` | 🔄 Partial (`T-4`, `T-11`, `T-22` done) |
+| `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `reliability/webhook_signing.py`, `templates/renderer.py` | `test_security.py`, `test_auth.py`, `test_ssrf.py`, `test_webhooks_api.py`, `test_webhook_signing.py`, `test_template_renderer.py` | 🔄 Partial (`T-4`, `T-11`, `T-22`, `T-23` done) |
 | `NFR-7` | Horizontal scaling & benchmark | `T-17`, `T-25`, `T-34` | `docker-compose.yml`, `scripts/loadtest/` | `TESTING_AND_LOAD.md` table | ⏳ Pending |
 | `NFR-8` | Fast unit / real integration suites | `T-1`, `T-2`, `T-32` | `tests/` | `tests/unit/`, `tests/integration/test_ready.py` | 🔄 Partial (`T-1`, `T-2` done) |
 | `NFR-9` | Single-command Docker Compose | `T-2`, `T-17`, `T-25`, `T-30` | `docker-compose.yml`, `Dockerfile` | `test_ready.py`, manual Compose + `curl.exe` smoke check | 🔄 Partial (`T-2` stack healthy) |

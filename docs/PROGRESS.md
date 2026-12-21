@@ -151,8 +151,14 @@
   - Implemented `core/ssrf.py` (`validate_webhook_url`), Fernet helpers in `core/security.py` (`generate_webhook_secret`, `encrypt_secret`, `decrypt_secret`), `schemas/webhooks.py`, `notifications/webhooks.py` (soft-deactivate on `DELETE`), layer-pure `api/routes/webhooks.py` (`GET`/`POST`/`DELETE /webhooks`), and mounted router in `main.py`.
   - Verified: `184 passed in 49.31s`, `ruff check`, `ruff format --check` (117 files), `mypy src tests scripts/create_api_key.py` (86 files).
 
+- **T-23 (Webhook `HMAC-SHA256` Signing & Replay Verification — complete):**
+  - Merged `feat/t-22-webhooks-crud` into `main` (fast-forward) and pushed `origin/main` (`3c311b2`); branched `feat/t-23-webhook-signing`.
+  - No new dependencies added.
+  - Added `src/notifyflow/reliability/webhook_signing.py` (`sign_webhook_payload`, `verify_webhook_signature`, `v1=<hex>`, 300s replay window, constant-time `hmac.compare_digest`).
+  - Verified: `187 passed in 45.81s`, `ruff check`, `ruff format --check` (119 files), `mypy src tests scripts/create_api_key.py` (88 files).
+
 ## In Progress
-- None (**Milestone `M5` complete** — 11 of 12 ADRs `Accepted`!; awaiting owner OK on `T-23` plan to start Milestone `M6`: Webhook `HMAC-SHA256` signing & replay verification helper).
+- None (`T-23` closed; awaiting owner OK on `T-24` plan before coding `HttpWebhookProvider`, send-time SSRF re-check, and webhook fan-out in `events/processor.py`).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -179,8 +185,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-22-webhooks-crud` into `main` (or branch `T-23` off it).
-2. Present **`T-23` plan** (Milestone `M6`: `reliability/webhook_signing.py` `HMAC-SHA256` signing & replay verification) and wait for owner OK before coding.
+1. Optionally merge `feat/t-23-webhook-signing` into `main` (or branch `T-24` off it).
+2. Present **`T-24` plan** (`HttpWebhookProvider` using `httpx2` with `follow_redirects=False` + send-time SSRF check + webhook fan-out in `events/processor.py`) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).
