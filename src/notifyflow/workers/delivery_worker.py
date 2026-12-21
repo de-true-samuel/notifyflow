@@ -40,6 +40,7 @@ from notifyflow.notifications.state_machine import (
 )
 from notifyflow.providers.base import ChannelProvider, DeliveryRequest
 from notifyflow.providers.email import MockEmailProvider, SmtpEmailProvider
+from notifyflow.providers.failover import FailoverProvider
 from notifyflow.providers.push import MockPushProvider
 from notifyflow.providers.sms import MockSmsProvider
 from notifyflow.providers.webhook import HttpWebhookProvider
@@ -492,19 +493,30 @@ async def _record_template_failure(
 
 
 def build_default_provider(channel: SupportedWorkerChannel, settings: Settings) -> ChannelProvider:
-    """Instantiate the configured primary provider for ``channel``."""
+    """Instantiate the configured primary (and optional fallback) provider for ``channel``."""
     if channel == "email":
-        if settings.email_provider_primary == "mock_email":
-            return MockEmailProvider()
-        return SmtpEmailProvider(
-            host=settings.smtp_host,
-            port=settings.smtp_port,
-            from_address=settings.email_from_address,
-            username=settings.smtp_username or None,
-            password=settings.smtp_password or None,
-            use_tls=settings.smtp_use_tls,
-            timeout_seconds=settings.email_timeout_seconds,
+        primary: ChannelProvider = (
+            MockEmailProvider()
+            if settings.email_provider_primary == "mock_email"
+            else SmtpEmailProvider(
+                host=settings.smtp_host,
+                port=settings.smtp_port,
+                from_address=settings.email_from_address,
+                username=settings.smtp_username or None,
+                password=settings.smtp_password or None,
+                use_tls=settings.smtp_use_tls,
+                timeout_seconds=settings.email_timeout_seconds,
+            )
         )
+        if settings.email_provider_fallback == "mock_email":
+            fallback: ChannelProvider = MockEmailProvider(name="mock_email_fallback")
+            return FailoverProvider(
+                primary=primary,
+                fallback=fallback,
+                failure_threshold=settings.circuit_breaker_failure_threshold,
+                cooldown_seconds=settings.circuit_breaker_cooldown_seconds,
+            )
+        return primary
     if channel == "sms":
         return MockSmsProvider()
     if channel == "webhook":

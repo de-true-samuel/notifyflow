@@ -151,6 +151,11 @@
 - **Mistake:** `mypy --no-implicit-reexport` flagged accessing `delivery_worker.decrypt_secret` directly in the test (imported `decrypt_secret as real_decrypt` from `notifyflow.core.security` instead).
 - **Next time:** Implement passive health circuit-breaker failover (`HEALTHY` / `DEGRADED` / `UNHEALTHY` / `HALF_OPEN`) in `T-27`.
 
+### 2026-12-21 — T-27 Provider Failover & Passive Health Circuit Breaker
+- **Learned:** Making `FailoverProvider` implement `ChannelProvider` lets it drop into `delivery_worker.py` with zero worker-loop changes while `delivery_attempts.provider` automatically records the fallback that actually delivered.
+- **Mistake:** Defaulting `degraded_threshold=2` unconditionally broke `CircuitBreaker(failure_threshold=1)` (fixed by defaulting `degraded_threshold` to `min(2, failure_threshold)`).
+- **Next time:** Confirm `ADR-012` (the last `Proposed (Default)` ADR) before starting the unified `PENDING`/`RETRYING` scheduler worker in `T-28`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

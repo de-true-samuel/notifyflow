@@ -178,8 +178,15 @@
   - Added `tests/integration/test_webhook_rl_and_prefs.py` verifying post-fan-out preference disable cancels cleanly (`CANCELLED: suppressed_by_preference`), mandatory `security` bypasses a disabled DB row, per-endpoint `rate_limit_per_min` is enforced across 2 concurrent worker connections (2 delivered, 3 deferred with `attempt_count == 0`, `decrypt_calls == 2`), and separate endpoints have isolated buckets.
   - Verified: `196 passed in 49.02s`, `ruff check .`, `ruff format --check .` (124 files), `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py` (93 files).
 
+- **T-27 (`[SHOULD]` Provider Failover & Passive Health Circuit Breaker — complete, closes Milestone `M6`!):**
+  - Merged `feat/t-26-webhook-rl-prefs` into `main` (fast-forward) and pushed `origin/main` (`9cdfcd1`); branched `feat/t-27-provider-failover`.
+  - No new dependencies added.
+  - Implemented `src/notifyflow/providers/failover.py` (`ProviderHealthState`, `CircuitBreaker` tracking `HEALTHY` → `DEGRADED` → `UNHEALTHY` → single-probe `HALF_OPEN` with injectable monotonic clock and ignoring permanent failures; `FailoverProvider` conforming to `ChannelProvider`).
+  - Added `email_provider_fallback` (default `"none"`), `circuit_breaker_failure_threshold` (`5`), and `circuit_breaker_cooldown_seconds` (`30.0`) to `core/config.py` and `.env.example`, and wired `FailoverProvider` into `build_default_provider("email", settings)` in `workers/delivery_worker.py`.
+  - Verified: `202 passed` (full unit + integration suite across `test_failover.py` & `test_provider_failover.py`), `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
+
 ## In Progress
-- None (`T-26` closed; awaiting owner OK on `T-27` plan for passive circuit-breaker failover).
+- None (`T-27` closed, **Milestone `M6` complete**; **confirm `ADR-012`** before starting `T-28` durable scheduler worker).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -206,8 +213,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Merge `feat/t-26-webhook-rl-prefs` into `main` (fast-forward) and branch `feat/t-27-provider-failover` off `main`.
-2. Present **`T-27` plan** (`[SHOULD]` Provider Failover & Passive Health Circuit Breaker) and wait for owner OK before coding.
+1. Merge `feat/t-27-provider-failover` into `main` (fast-forward) and branch `feat/t-28-scheduler-worker` off `main`.
+2. **Confirm `ADR-012`** (PostgreSQL `FOR UPDATE SKIP LOCKED` scheduler for both `PENDING` and `RETRYING` — the final `Proposed (Default)` ADR) and **`T-28` plan** before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

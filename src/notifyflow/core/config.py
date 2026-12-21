@@ -60,8 +60,11 @@ class Settings(BaseSettings):
     webhook_rate_limit_per_min: int = 60
     email_rate_limit_per_min: int = 600
 
-    # Email / SMTP (T-16 / T-17)
+    # Email / SMTP (T-16 / T-17 / T-27)
     email_provider_primary: Literal["smtp", "mock_email"] = "smtp"
+    email_provider_fallback: Literal["none", "mock_email"] = "none"
+    circuit_breaker_failure_threshold: int = 5
+    circuit_breaker_cooldown_seconds: float = 30.0
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     smtp_username: str = ""
