@@ -72,7 +72,8 @@ tests/               # unit/, integration/, failure/, fixtures/
 5. **Respect the Won't list and cut order.** Do not build out-of-scope items (real SMS carrier, mobile app, marketing UI, Kafka/RabbitMQ cluster, frontend SPA).
 6. **Never weaken tests.** Do not edit or delete existing tests just to pass. If a test looks wrong, explain why and ask.
 7. **No guessing or hallucinating.** Verify installed library APIs/versions instead of inventing flags or methods. Say `"I don't know"` when unsure. If anything is in `docs/SPEC.md` Open Questions or marked `Proposed (Default)` in `docs/decisions/`, **STOP and ask**.
-8. **Git safety:** Work on short-lived branches (`feat/t-x-short-name`). If a diff tangles, revert (`git restore .`) and retry with a clearer plan.
+8. **Git safety & delivery:** Work on short-lived branches (`feat/t-x-short-name`). After verifying a task `T-x`, **commit and push** the branch to GitHub. If a diff tangles, revert (`git restore .`) and retry with a clearer plan.
+9. **Confirm before starting a new task:** Before coding any new `T-x`, present the planned changes, files, dependencies, and decisions first and wait for owner confirmation.
 
 ## Definition of Done (Per Task)
 
@@ -81,4 +82,5 @@ tests/               # unit/, integration/, failure/, fixtures/
 - [ ] Manual verification done where applicable (`curl`, Mailpit UI, Redis CLI, Docker logs).
 - [ ] Diff is clean: no unrelated edits, debug prints, `TODO` placeholders, mocked-out prod logic, or secrets.
 - [ ] `docs/PLAN.md` (status + traceability table), `docs/PROGRESS.md`, and `docs/LEARNING.md` (3-line entry) updated.
-- [ ] Final report includes: files changed, verification commands & actual output, AC status, and anything uncertain.
+- [ ] Changes committed and pushed to GitHub (`origin`) on the task branch.
+- [ ] Final report includes: files changed, verification commands & actual output, AC status, and **notes / uncertainties**.

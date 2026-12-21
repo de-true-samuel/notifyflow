@@ -1,7 +1,7 @@
 # ADR-002: Message Broker — Redis Streams
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)`
+- **Status:** `Accepted` (2026-12-21)
 
 ## Context
 The platform needs independent per-channel queues, consumer groups, explicit acknowledgements, crash recovery for unacknowledged messages, replay capability, and low operational overhead for local Docker Compose and a solo developer. Redis is already needed for rate limiting (`FR-17`).

@@ -1,7 +1,7 @@
 # ADR-003: Transactional Outbox Pattern
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)`
+- **Status:** `Accepted` (2026-12-21)
 
 ## Context
 `POST /events` must both persist the event in PostgreSQL and publish it to Redis Streams. Doing both sequentially without an outbox creates the classic **dual-write bug**:

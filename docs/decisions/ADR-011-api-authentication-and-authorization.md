@@ -1,7 +1,7 @@
 # ADR-011: API Authentication & Authorization
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)` — *Owner must confirm `OQ-8` (single-tenant vs multi-tenant)*
+- **Status:** `Accepted` (2026-12-21) — *Owner confirmed single-tenant RBAC API keys (`OQ-8`)*
 
 ## Context
 NotifyFlow is a backend service-to-service notification infrastructure platform, not an end-user web app. Producer services, preference clients, and platform operators need authenticated access with clear privilege separation (`FR-18`), while `GET /health`, `GET /ready`, and internal `GET /metrics` remain accessible for probes/scraping.

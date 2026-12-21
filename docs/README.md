@@ -17,6 +17,7 @@ This directory is the single source of truth for **what** NotifyFlow builds, **h
 11. **[PROMPTS.md](PROMPTS.md)** — Ready-to-paste `C-G-C-A-O-P` prompts for orientation, task implementation, reviews, debugging, and audits.
 12. **[LEARNING.md](LEARNING.md)** — 3-line session reflections + distributed-systems learning checklist.
 13. **[DOC_REVIEW.md](DOC_REVIEW.md)** — Honest self-review of this documentation suite against `directing-an-ai-coding-agent.md`.
+14. **[TECH_STACK_AND_SETUP.md](TECH_STACK_AND_SETUP.md)** — Complete checklist of host tools, Python packages, Docker images, ports, env vars, and verification commands (PowerShell & Bash).
 
 ## Original Scope Reference
 

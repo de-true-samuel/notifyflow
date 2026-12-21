@@ -1,7 +1,7 @@
 # ADR-001: Tech Stack & Python Runtime
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)` — *Owner must confirm Python `3.12` vs `3.14` (`OQ-1`)*
+- **Status:** `Accepted` (2026-12-21) — *Owner confirmed Python `3.12` (`OQ-1`)*
 
 ## Context
 NotifyFlow requires an async backend framework, durable relational storage with JSONB and row locking, a broker, structured observability, containerization, and fast deterministic tooling for a solo developer working with AI coding agents. Local environment currently has `uv 0.12.13`, `Python 3.14.3`, and `Docker 29.9.3`.

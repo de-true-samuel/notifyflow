@@ -338,20 +338,20 @@ See [PROBLEM.md](PROBLEM.md) §6 for full list:
 
 ---
 
-## 8. Open Questions (Must Confirm Before Affected Tasks)
+## 8. Open Questions (Resolved Decisions Tracked Here)
 
-| ID | Question | Default Proposed (If Confirmed) | Blocks Task(s) |
-|---|---|---|---|
-| **OQ-1** | Pin Python `3.12` or `3.14`? | `3.12` in Docker/CI (best wheel compat), verify `3.14` compat (`ADR-001`) | `T-1` |
-| **OQ-2** | Evaluate preferences at fan-out only, or dual-check before send too? | Dual-check: fan-out + right before send for `PENDING`/`RETRYING` (`ADR-005`) | `T-10`, `T-13`, `T-26`, `T-28` |
-| **OQ-3** | Where do recipient addresses (`email`, `phone`, `push_token`) come from? | Prefer `payload.recipient.*` first, optional `recipients` lookup table if missing | `T-11` |
-| **OQ-4** | Can users opt out of `transactional` category notifications? | No for `security`/`mandatory`; yes for `marketing` and optional `transactional` channels | `T-10` |
-| **OQ-5** | Duplicate `event_id`: `200` vs `202`? Different payload: `409`? | `200 OK` `{status: "duplicate"}` for identical canonical payload; `409 Conflict` for payload mismatch | `T-6` |
-| **OQ-6** | Template CRUD API in MVP or seed-only in MVP + CRUD in v1.2? | Seed from files in MVP (`T-11`); full CRUD API in Could (`T-35`) | `T-11`, `T-35` |
-| **OQ-7** | Webhook endpoints scoped per `user_id` or global event subscription? | Optional `user_id`: if set, matches `event.subject_id`; if `NULL`, matches all events of subscribed `event_type` | `T-22` |
-| **OQ-8** | Single-tenant internal platform or multi-tenant API keys? | Single-tenant with RBAC scopes (`producer`, `preferences`, `admin`) | `T-4` |
-| **OQ-9** | Load-test `1M` events target on local laptop? | Benchmark `10k` & `100k` locally; document `1M` script/methodology and extrapolation notes | `T-34` |
-| **OQ-10** | Hosting / deployment target for live portfolio demo? | Local Docker Compose first; hosting decision deferred to post-MVP ADR | Post-MVP |
+| ID | Question | Decision / Default | Status | Blocks Task(s) |
+|---|---|---|---|---|
+| **OQ-1** | Pin Python `3.12` or `3.14`? | **Python `3.12`** in `.python-version`, Docker, and CI (`ADR-001`) | `Resolved` (2026-12-21) | `T-1` |
+| **OQ-2** | Evaluate preferences at fan-out only, or dual-check before send too? | Dual-check: fan-out + right before send for `PENDING`/`RETRYING` (`ADR-005`) | `Resolved` (2026-12-21) | `T-10`, `T-13`, `T-26`, `T-28` |
+| **OQ-3** | Where do recipient addresses (`email`, `phone`, `push_token`) come from? | Prefer `payload.recipient.*` first; **no `recipients` table in `T-3`** | `Resolved` (2026-12-21) | `T-11` |
+| **OQ-4** | Can users opt out of `transactional` category notifications? | No for `security`/`mandatory`; yes for `marketing` and optional `transactional` channels | `Resolved` (2026-12-21) | `T-10` |
+| **OQ-5** | Duplicate `event_id`: `200` vs `202`? Different payload: `409`? | `200 OK` `{status: "duplicate"}` for identical canonical payload; `409 Conflict` for payload mismatch | `Resolved` (2026-12-21) | `T-6` |
+| **OQ-6** | Template CRUD API in MVP or seed-only in MVP + CRUD in v1.2? | Seed from files in MVP (`T-11`); full CRUD API in Could (`T-35`) | `Resolved` (2026-12-21) | `T-11`, `T-35` |
+| **OQ-7** | Webhook endpoints scoped per `user_id` or global event subscription? | Optional `user_id`: if set, matches `event.subject_id`; if `NULL`, matches all events of subscribed `event_type` | `Resolved` (2026-12-21) | `T-22` |
+| **OQ-8** | Single-tenant internal platform or multi-tenant API keys? | Single-tenant with RBAC scopes (`producer`, `preferences`, `admin`) (`ADR-011`) | `Resolved` (2026-12-21) | `T-4` |
+| **OQ-9** | Load-test `1M` events target on local laptop? | Benchmark `10k` & `100k` locally; document `1M` script/methodology and extrapolation notes | `Resolved` (2026-12-21) | `T-34` |
+| **OQ-10** | Hosting / deployment target for live portfolio demo? | Local Docker Compose first; hosting decision deferred to post-MVP ADR | `Deferred` (Post-MVP) | Post-MVP |
 
 ---
 
