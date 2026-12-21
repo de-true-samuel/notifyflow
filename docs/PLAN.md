@@ -272,7 +272,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** HTTP transport.
 - **Verify:** `uv run pytest tests/unit/test_webhook_signing.py`
 
-#### T-24: `HttpWebhookProvider` & Send-Time SSRF Re-Check
+- [x] **T-24: `HttpWebhookProvider` & Send-Time SSRF Re-Check**
 - **Implements:** `FR-12`, `FR-16`, `NFR-6`
 - **Depends on:** `T-15`, `T-22`, `T-23`
 - **Goal:** Async `httpx` sender with timeouts, `follow_redirects=False`, send-time DNS/IP SSRF validation, signed headers, and `Idempotency-Key`.
@@ -399,11 +399,11 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py`, `events/processor.py`, `workers/delivery_worker.py` | `test_migrations.py`, `test_state_machine.py`, `test_event_processor.py`, `test_e2e_email_sms_push.py` | ✅ Implemented (`T-17`) |
 | `FR-10` | Notification GET / retry / cancel APIs | `T-18`, `T-32` | `schemas/notifications.py`, `api/routes/notifications.py`, `notifications/service.py` | `test_notifications_api.py` | ✅ Implemented (`T-18`; chaos suite in `T-32`) |
 | `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/event_worker.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_e2e_email_sms_push.py`, `test_worker_crash_xautoclaim.py` | 🔄 `email`/`sms`/`push` workers done (`T-17`; `webhook` in `T-25`) |
-| `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py` | 🔄 Email SMTP + mocks done (`T-16`; webhook in `T-24`) |
+| `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py`, `test_webhook_provider.py` | ✅ Implemented (`T-24`) |
 | `FR-13` | Provider failover *(Should)* | `T-27`, `T-32` | `providers/failover.py` | `test_failover.py`, `test_provider_failover.py` | ⏳ Pending |
 | `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py` | `test_retry.py`, `test_retries_and_dlq.py` | 🔄 Worker wiring done (`T-20`; scheduler in `T-28`) |
 | `FR-15` | Dead-letter queue & replay | `T-20`, `T-30`, `T-32` | `reliability/dlq.py`, `workers/delivery_worker.py`, `api/routes/admin.py` | `test_retries_and_dlq.py`, `test_channel_isolation_dlq.py` | 🔄 DLQ emit done (`T-20`; admin list in `T-30`) |
-| `FR-16` | Webhooks CRUD, HMAC, SSRF, encrypt | `T-22`, `T-23`, `T-24`, `T-25` | `db/models.py` (`webhook_endpoints`), `core/ssrf.py`, `core/security.py`, `api/routes/webhooks.py`, `reliability/webhook_signing.py`, `providers/webhook.py` | `test_migrations.py`, `test_ssrf.py`, `test_webhooks_api.py`, `test_webhook_signing.py`, `test_e2e_webhook.py` | 🔄 CRUD + SSRF + Fernet done (`T-22`) |
+| `FR-16` | Webhooks CRUD, HMAC, SSRF, encrypt | `T-22`, `T-23`, `T-24`, `T-25` | `db/models.py` (`webhook_endpoints`), `core/ssrf.py`, `core/security.py`, `api/routes/webhooks.py`, `reliability/webhook_signing.py`, `providers/webhook.py` | `test_migrations.py`, `test_ssrf.py`, `test_webhooks_api.py`, `test_webhook_signing.py`, `test_webhook_provider.py`, `test_e2e_webhook.py` | 🔄 Provider + fan-out done (`T-24`; sink + worker in `T-25`) |
 | `FR-17` | Per-provider/destination rate limiting | `T-21`, `T-26`, `T-32` | `reliability/rate_limit.py`, `workers/delivery_worker.py` | `test_rate_limit.py`, `test_rate_limit_and_retry_after.py` | 🔄 Implemented (`T-21`; webhook E2E in `T-26`) |
 | `FR-18` | API-key auth & RBAC scopes | `T-4` | `db/models.py` (`api_keys`), `core/security.py`, `api/deps.py`, `scripts/create_api_key.py` | `test_migrations.py`, `test_security.py`, `test_auth.py` | ✅ Implemented (`T-4`) |
 | `FR-19` | Scheduled notifications *(Should)* | `T-28` | `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_scheduler.py` | ⏳ Pending |

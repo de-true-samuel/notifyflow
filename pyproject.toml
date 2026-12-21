@@ -14,6 +14,7 @@ dependencies = [
     "asyncpg",
     "cryptography",
     "fastapi",
+    "httpx2",
     "jinja2",
     "pydantic-settings",
     "pyyaml",
@@ -24,7 +25,6 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "httpx2",
     "mypy",
     "pytest",
     "pytest-asyncio",

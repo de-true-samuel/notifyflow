@@ -10,13 +10,14 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from sqlalchemy import or_, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from notifyflow.core.clock import format_utc_iso, utc_now
 from notifyflow.core.errors import NotFoundError
 from notifyflow.core.ids import generate_id
-from notifyflow.db.models import Event, Notification, OutboxEvent
+from notifyflow.db.models import Event, Notification, OutboxEvent, WebhookEndpoint
 from notifyflow.notifications.preferences import should_deliver_notification
 from notifyflow.notifications.rules import RuleEngine
 from notifyflow.notifications.state_machine import NotificationStatus
@@ -98,7 +99,95 @@ async def process_event(
 
         for rule in rules:
             if rule.channel == "webhook":
-                # Webhook fan-out against active webhook_endpoints is wired in T-24.
+                whk_stmt = select(WebhookEndpoint).where(
+                    WebhookEndpoint.active.is_(True),
+                    or_(
+                        WebhookEndpoint.user_id.is_(None),
+                        WebhookEndpoint.user_id == event.subject_id,
+                    ),
+                )
+                endpoints = list((await session.execute(whk_stmt)).scalars().all())
+                matching = [ep for ep in endpoints if event.event_type in ep.event_types]
+                for ep in matching:
+                    idem_key = build_notification_idempotency_key(
+                        event.id,
+                        rule.id,
+                        "webhook",
+                        ep.id,
+                    )
+                    if not await should_deliver_notification(
+                        session,
+                        event.subject_id,
+                        "webhook",
+                        rule.category,
+                        policy=preference_policy,
+                    ):
+                        whk_status = NotificationStatus.CANCELLED
+                        whk_reason: str | None = "suppressed_by_preference"
+                        whk_sched = None
+                    elif event.scheduled_for is not None and event.scheduled_for > now:
+                        whk_status = NotificationStatus.PENDING
+                        whk_reason = None
+                        whk_sched = event.scheduled_for
+                    else:
+                        whk_status = NotificationStatus.QUEUED
+                        whk_reason = None
+                        whk_sched = None
+
+                    whk_ntf_id = generate_id("ntf")
+                    whk_insert = (
+                        pg_insert(Notification)
+                        .values(
+                            id=whk_ntf_id,
+                            event_id=event.id,
+                            user_id=event.subject_id,
+                            channel="webhook",
+                            category=rule.category,
+                            template_id=None,
+                            webhook_endpoint_id=ep.id,
+                            recipient=ep.url,
+                            idempotency_key=idem_key,
+                            status=whk_status.value,
+                            status_reason=whk_reason,
+                            attempt_count=0,
+                            max_attempts=max_attempts,
+                            scheduled_at=whk_sched,
+                            next_retry_at=None,
+                            delivered_at=None,
+                            last_error=None,
+                            created_at=now,
+                            updated_at=now,
+                        )
+                        .on_conflict_do_nothing(constraint="uq_notifications_idempotency_key")
+                        .returning(Notification.id)
+                    )
+                    whk_inserted_id = (await session.execute(whk_insert)).scalar_one_or_none()
+                    if whk_inserted_id is None:
+                        skipped += 1
+                        continue
+                    created += 1
+                    if whk_status is NotificationStatus.QUEUED:
+                        queued += 1
+                        session.add(
+                            OutboxEvent(
+                                id=generate_id("out"),
+                                stream_name="notifications:webhook",
+                                message_type="notification.queued",
+                                entity_id=whk_inserted_id,
+                                payload={
+                                    "notification_id": whk_inserted_id,
+                                    "enqueued_at": format_utc_iso(now),
+                                },
+                                created_at=now,
+                                published_at=None,
+                                attempts=0,
+                                last_error=None,
+                            )
+                        )
+                    elif whk_status is NotificationStatus.PENDING:
+                        pending += 1
+                    else:
+                        suppressed += 1
                 continue
 
             if rule.template_name is None:

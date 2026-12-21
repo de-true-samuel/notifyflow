@@ -157,8 +157,14 @@
   - Added `src/notifyflow/reliability/webhook_signing.py` (`sign_webhook_payload`, `verify_webhook_signature`, `v1=<hex>`, 300s replay window, constant-time `hmac.compare_digest`).
   - Verified: `187 passed in 45.81s`, `ruff check`, `ruff format --check` (119 files), `mypy src tests scripts/create_api_key.py` (88 files).
 
+- **T-24 (`HttpWebhookProvider`, Send-Time SSRF Re-Check & Webhook Fan-Out — complete):**
+  - Merged `feat/t-23-webhook-signing` into `main` (fast-forward) and pushed `origin/main` (`05d6ac5`); branched `feat/t-24-webhook-provider`.
+  - Promoted `httpx2` from `dev` to runtime `dependencies` (already locked at `2.18.1`).
+  - Implemented `src/notifyflow/providers/webhook.py` (`HttpWebhookProvider` with `asyncio.to_thread(validate_webhook_url)`, all 7 signed headers, `follow_redirects=False`, `Retry-After` parsing, status classification) and wired active scoped/global `webhook_endpoints` fan-out in `src/notifyflow/events/processor.py`.
+  - Verified: `190 passed in 44.52s`, `ruff check`, `ruff format --check` (121 files), `mypy src tests scripts/create_api_key.py` (90 files).
+
 ## In Progress
-- None (`T-23` closed; awaiting owner OK on `T-24` plan before coding `HttpWebhookProvider`, send-time SSRF re-check, and webhook fan-out in `events/processor.py`).
+- None (`T-24` closed; awaiting owner OK on `T-25` plan before coding `scripts/webhook_sink.py`, webhook delivery support in `delivery_worker.py`, and `worker-webhook` Compose service).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -185,8 +191,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-23-webhook-signing` into `main` (or branch `T-24` off it).
-2. Present **`T-24` plan** (`HttpWebhookProvider` using `httpx2` with `follow_redirects=False` + send-time SSRF check + webhook fan-out in `events/processor.py`) and wait for owner OK before coding.
+1. Optionally merge `feat/t-24-webhook-provider` into `main` (or branch `T-25` off it).
+2. Present **`T-25` plan** (`scripts/webhook_sink.py`, webhook secret decryption + JSON payload in `delivery_worker.py`, `worker-webhook` & `webhook-sink` in Compose, E2E test) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

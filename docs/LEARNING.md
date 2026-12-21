@@ -136,6 +136,11 @@
 - **Mistake:** None — clean first-try green (`187 passed`, 88 files typed).
 - **Next time:** Confirm `httpx2` runtime promotion (vs `httpx`) before coding `HttpWebhookProvider` in `T-24`.
 
+### 2026-12-21 — T-24 `HttpWebhookProvider` & Send-Time SSRF Re-Check
+- **Learned:** Running `validate_webhook_url` in `asyncio.to_thread` immediately before sending blocks DNS-rebinding attacks without stalling the event loop, and `follow_redirects=False` prevents `302` hops to internal metadata IPs.
+- **Mistake:** None — clean first-try green (`190 passed`, 90 files typed).
+- **Next time:** Decrypt `webhook_endpoints.secret_ciphertext` strictly in-memory inside `delivery_worker.py` right before `provider.send()` in `T-25`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**
