@@ -17,15 +17,15 @@
   - Implemented `src/notifyflow/{__init__,main}.py`, `core/{config,clock,ids,errors}.py` (stdlib monotonic Crockford Base32 ULID — no `python-ulid`), `schemas/errors.py`, `api/routes/health.py`, and `.github/workflows/ci.yml`.
   - Wrote failing unit tests first (TDD) in `tests/unit/test_health_and_errors.py`, then implemented to green: `14 passed`, `ruff check`, `ruff format --check`, `mypy src tests` (strict on `src/`), CI YAML parse all pass.
 
-- **T-2 (Docker Compose Stack & `GET /ready` — code complete, live PG verification pending):**
+- **T-2 (Docker Compose Stack & `GET /ready` — complete):**
   - Merged `feat/t-1-tooling-health` into `main` (fast-forward) and pushed `origin/main` (`98345ec`); branched `feat/t-2-docker-ready`.
   - Added deps: `sqlalchemy[asyncio] 2.1.10`, `asyncpg 0.32.0`, `redis 8.2.1` (and transitive `greenlet 3.5.6`); dev: `pytest-asyncio 1.5.0`.
   - Created `.env` from `.env.example` with generated `ADMIN_API_KEY_BOOTSTRAP` (verified gitignored via `git check-ignore -v .env`).
-  - Implemented `core/config.py` (DB/Redis/timeout settings), `db/{base,session,redis}.py`, layer-pure `GET /ready` in `api/routes/health.py` (verified via AST test: no `sqlalchemy`/`redis`/`asyncpg` imports), `main.py` lifespan resource management, `Dockerfile`, `.dockerignore`, and `docker-compose.yml`.
-  - Verified: `19 passed` unit tests, `1 passed` unreachable-URL integration test, `ruff check`, `ruff format --check`, `mypy src tests` (19 files), `docker compose config`, `docker compose build api`, `redis` (`PONG`, healthy), `mailpit` (`:8025` JSON, healthy).
+  - Implemented `core/config.py` (DB/Redis/timeout settings), `db/{base,session,redis}.py`, layer-pure `GET /ready` in `api/routes/health.py` (AST test verifies no `sqlalchemy`/`redis`/`asyncpg` imports), `main.py` lifespan resource management, `Dockerfile`, `.dockerignore`, and `docker-compose.yml`.
+  - Verified: `19 passed` unit tests, `2 passed` real-PG/Redis integration tests, `ruff check`, `ruff format --check`, `mypy src tests` (19 files), `docker compose config`, `docker compose build api`, `docker compose up -d --wait` (all 4 containers healthy: `postgres`, `redis`, `mailpit`, `api`), `/health` (`200`), `/ready` (`200` up, `503` with Redis stopped, `200` after Redis restart).
 
 ## In Progress
-- **`T-2` final live verification:** Stop host Windows service `postgresql-x64-18` (requires elevated PowerShell) so `docker compose up -d postgres api`, `curl.exe http://localhost:8000/ready`, and `uv run pytest tests/integration/test_ready.py` can run on port `5432`.
+- None (`T-2` closed; awaiting owner OK on `T-3` plan before coding).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -43,10 +43,10 @@
 - Approve `aiosmtplib` before `T-16` and `cryptography` before `T-22`.
 
 ## Known Issues / Tech Debt
-- Host port `5432` is held by Windows service `postgresql-x64-18` (Automatic, cannot be stopped without elevated PowerShell).
+- Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Stop `postgresql-x64-18` in an elevated PowerShell (`Stop-Service postgresql-x64-18`), then run `docker compose up -d`, `curl.exe -i http://localhost:8000/ready`, and `uv run pytest tests/integration/test_ready.py` to close `T-2`.
+1. Optionally merge `feat/t-2-docker-ready` into `main` (or branch `T-3` off it).
 2. Present `T-3` plan (all 8 tables, Alembic `001_initial_schema`, `CHECK` constraint question for webhook rows) and wait for owner OK before coding `T-3`.
 
 ## Gotchas for Next Session

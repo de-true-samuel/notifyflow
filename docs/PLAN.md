@@ -54,7 +54,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** DB, Redis, Docker, auth, events.
 - **Verify:** `uv run pytest && uv run ruff check . && uv run ruff format --check . && uv run mypy src tests`
 
-- [~] **T-2: Docker Compose Stack (PostgreSQL, Redis, Mailpit) & `GET /ready`** *(code/unit/build/redis/mailpit verified; live PG + `/ready 200` pending stop of host `postgresql-x64-18` service on port `5432`)*
+- [x] **T-2: Docker Compose Stack (PostgreSQL, Redis, Mailpit) & `GET /ready`**
 - **Implements:** `NFR-9`
 - **Depends on:** `T-1`, `ADR-002`
 - **Goal:** One-command local infra with working readiness probe checking PG and Redis.
@@ -418,6 +418,6 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py` | `test_health_and_errors.py`, `test_event_schemas.py` | 🔄 Partial (`T-1` done) |
 | `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `templates/renderer.py` | `test_security.py`, `test_ssrf.py`, `test_template_renderer.py` | ⏳ Pending |
 | `NFR-7` | Horizontal scaling & benchmark | `T-17`, `T-25`, `T-34` | `docker-compose.yml`, `scripts/loadtest/` | `TESTING_AND_LOAD.md` table | ⏳ Pending |
-| `NFR-8` | Fast unit / real integration suites | `T-1`, `T-2`, `T-32` | `tests/` | CI run | 🔄 Partial (`T-1` done) |
-| `NFR-9` | Single-command Docker Compose | `T-2`, `T-17`, `T-25`, `T-30` | `docker-compose.yml`, `Dockerfile` | manual smoke check | ⏳ Pending |
+| `NFR-8` | Fast unit / real integration suites | `T-1`, `T-2`, `T-32` | `tests/` | `tests/unit/`, `tests/integration/test_ready.py` | 🔄 Partial (`T-1`, `T-2` done) |
+| `NFR-9` | Single-command Docker Compose | `T-2`, `T-17`, `T-25`, `T-30` | `docker-compose.yml`, `Dockerfile` | `test_ready.py`, manual Compose + `curl.exe` smoke check | 🔄 Partial (`T-2` stack healthy) |
 | `NFR-10` | `ruff` + `mypy` + `pytest` CI | `T-1`, `T-33` | `.github/workflows/ci.yml`, `pyproject.toml` | `tests/unit/test_health_and_errors.py`, GitHub Actions CI | 🔄 Implemented (`T-1` done; CI run pending push) |
