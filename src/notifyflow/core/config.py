@@ -52,6 +52,9 @@ class Settings(BaseSettings):
         "allow_transactional"
     )
 
+    # Retries (T-18)
+    retry_max_attempts: int = 5
+
     # Email / SMTP (T-16 / T-17)
     email_provider_primary: Literal["smtp", "mock_email"] = "smtp"
     smtp_host: str = "localhost"

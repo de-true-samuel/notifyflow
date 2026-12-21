@@ -210,7 +210,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Backoff retries & rate limiter (`M5`), HTTP webhooks (`M6`).
 - **Verify:** `uv run pytest tests/integration/test_e2e_email_sms_push.py`
 
-#### T-18: Notification APIs (`GET`, `POST /retry`, `POST /cancel`)
+- [x] **T-18: Notification APIs (`GET`, `POST /retry`, `POST /cancel`)**
 - **Implements:** `FR-10`
 - **Depends on:** `T-12`, `T-17`
 - **Goal:** Inspect notification + ordered attempts, admin retry from `DEAD_LETTER`, cancel from `PENDING`/`QUEUED`/`RETRYING`.
@@ -397,7 +397,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py`, `api/routes/templates.py`, `events/processor.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py`, `test_event_processor.py` | ✅ Implemented (`T-11`, `T-13`) |
 | `FR-8` | Template CRUD API *(Could)* | `T-35` | `api/routes/templates.py` | `test_templates_api.py` | ⏳ Deferred |
 | `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py`, `events/processor.py`, `workers/delivery_worker.py` | `test_migrations.py`, `test_state_machine.py`, `test_event_processor.py`, `test_e2e_email_sms_push.py` | ✅ Implemented (`T-17`) |
-| `FR-10` | Notification GET / retry / cancel APIs | `T-18`, `T-32` | `api/routes/notifications.py`, `notifications/service.py` | `test_notifications_api.py` | ⏳ Pending |
+| `FR-10` | Notification GET / retry / cancel APIs | `T-18`, `T-32` | `schemas/notifications.py`, `api/routes/notifications.py`, `notifications/service.py` | `test_notifications_api.py` | ✅ Implemented (`T-18`; chaos suite in `T-32`) |
 | `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/event_worker.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_e2e_email_sms_push.py`, `test_worker_crash_xautoclaim.py` | 🔄 `email`/`sms`/`push` workers done (`T-17`; `webhook` in `T-25`) |
 | `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py` | 🔄 Email SMTP + mocks done (`T-16`; webhook in `T-24`) |
 | `FR-13` | Provider failover *(Should)* | `T-27`, `T-32` | `providers/failover.py` | `test_failover.py`, `test_provider_failover.py` | ⏳ Pending |

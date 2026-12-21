@@ -106,6 +106,11 @@
 - **Mistake:** Minor line-wrap formatting in `test_e2e_email_sms_push.py` caught by `ruff format --check`.
 - **Next time:** Re-check the retry/DLQ transition seam when wiring `T-20` (`RETRYING` + `next_retry_at` + `notifications:dlq`).
 
+### 2026-12-21 — T-18 Notification APIs (`GET`, `POST /retry`, `POST /cancel`)
+- **Learned:** Extending `max_attempts = attempt_count + retry_budget` on admin DLQ replay grants a fresh retry cycle without ever resetting `attempt_count` or breaking `UNIQUE(notification_id, attempt_number)` monotonicity.
+- **Mistake:** None — clean first-try green (`133 passed`, 74 files typed).
+- **Next time:** Confirm `ADR-006` before coding the retry/backoff/`Retry-After` classifier in `T-19`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

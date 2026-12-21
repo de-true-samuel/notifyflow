@@ -118,8 +118,14 @@
   - Implemented `src/notifyflow/workers/delivery_worker.py` (TX #1 claim/pref-check/`SENDING` → render/send outside DB lock → TX #2 `delivery_attempts` + final status; non-retryable `TEMPLATE_RENDER_ERROR` → `DEAD_LETTER`), added `email_provider_primary` (`core/config.py`), and added `worker-email`, `worker-sms`, `worker-push` services to `docker-compose.yml`.
   - Verified: full E2E `POST /events (order.created)` → outbox → `event_worker` → real Mailpit SMTP + `MockPushProvider` → `DELIVERED` + `delivery_attempts` (`130 passed in 37.31s`, `ruff check`, `ruff format --check` 101 files, `mypy` 70 files, `docker compose config --quiet`).
 
+- **T-18 (Notification APIs — complete, closes Milestone `M4`!):**
+  - Merged `feat/t-17-delivery-worker` into `main` (fast-forward) and pushed `origin/main` (`40cfe6e`); branched `feat/t-18-notifications-api`.
+  - No new dependencies added.
+  - Added `retry_max_attempts` (`core/config.py`), `schemas/notifications.py`, `notifications/service.py` (`get_notification`, `retry_notification` extending `max_attempts = attempt_count + retry_budget` + atomic `outbox_events` insert, `cancel_notification`), layer-pure `api/routes/notifications.py`, and mounted router in `main.py`.
+  - Verified: `133 passed in 38.85s`, `ruff check`, `ruff format --check` (105 files), `mypy src tests scripts/create_api_key.py` (74 files).
+
 ## In Progress
-- None (`T-17` closed; awaiting owner OK on `T-18` plan to finish Milestone `M4`: `GET /notifications/{id}`, `POST /retry`, `POST /cancel`).
+- None (**Milestone `M4` complete**; awaiting owner OK on `T-19` plan & `ADR-006` confirmation before starting Milestone `M5` — Retry engine, backoff/jitter, `Retry-After`, HTTP classifier).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -144,8 +150,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-17-delivery-worker` into `main` (or branch `T-18` off it).
-2. Present **`T-18` plan** (`GET /notifications/{id}`, `POST /notifications/{id}/retry`, `POST /notifications/{id}/cancel` — closes Milestone `M4`) and wait for owner OK before coding.
+1. Optionally merge `feat/t-18-notifications-api` into `main` (or branch `T-19` off it).
+2. Present **`T-19` plan** (Milestone `M5`: `reliability/retry.py` backoff/jitter/`Retry-After`/HTTP classifier + `ADR-006` confirmation) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).
