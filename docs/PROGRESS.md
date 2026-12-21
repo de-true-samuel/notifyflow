@@ -61,8 +61,14 @@
   - Added outbox/stream config settings (`core/config.py`), `events/outbox.py` (`relay_outbox_batch` using `FOR UPDATE SKIP LOCKED`, `XADD` with `maxlen`/`approximate=True`, per-row failure tracking & recovery), `workers/outbox_worker.py` (graceful `SIGTERM`/`SIGINT` loop), and `worker-outbox` service in `docker-compose.yml`.
   - Verified: `78 passed` (incl. 20-row concurrent dual-relay & Redis-down recovery tests), `ruff check`, `ruff format --check` (70 files), `mypy src tests scripts/create_api_key.py` (39 files), `docker compose config --quiet`.
 
+- **T-9 (Declarative YAML Notification Rules Engine — complete):**
+  - Merged `feat/t-8-outbox-relay` into `main` (fast-forward) and pushed `origin/main` (`a5210ba`); branched `feat/t-9-rules-engine`.
+  - Declared `pyyaml` explicitly in runtime deps and added `types-pyyaml 6.0.12.20261220` to `dev` deps.
+  - Added `config/rules/default.yaml` (`order.created`, `payment.failed`, `payment.completed`, `reminder.scheduled`), `rules_config_path` in `core/config.py`, and `src/notifyflow/notifications/rules.py` (`NotificationRule`, `RuleEngine`, `RuleConfigError`).
+  - Verified: `88 passed in 28.64s`, `ruff check`, `ruff format --check` (73 files), `mypy src tests scripts/create_api_key.py` (42 files).
+
 ## In Progress
-- None (**Milestone `M2` complete**; awaiting owner OK on `T-9` plan before starting `M3`).
+- None (`T-9` closed; awaiting owner OK on `T-10` plan & `ADR-005` confirmation before coding preferences).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -84,8 +90,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-8-outbox-relay` into `main` (or branch `T-9` off it).
-2. Present **`T-9` plan** (YAML notification rules engine, `config/rules/default.yaml`, `pyyaml` + `types-PyYAML` dependency check) and wait for owner OK before coding.
+1. Optionally merge `feat/t-9-rules-engine` into `main` (or branch `T-10` off it).
+2. Present **`T-10` plan** (User Preferences service & `GET/PUT /users/{id}/preferences`, `ADR-005` confirmation) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

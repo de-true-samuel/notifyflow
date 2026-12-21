@@ -1,0 +1,51 @@
+# Default declarative notification rules (FR-5).
+# Validated strictly on startup by notifyflow.notifications.rules.RuleEngine.
+
+rules:
+  - id: r_order_created_email
+    event_type: order.created
+    channel: email
+    category: transactional
+    template_name: order_confirmation
+
+  - id: r_order_created_push
+    event_type: order.created
+    channel: push
+    category: transactional
+    template_name: order_created
+
+  - id: r_payment_failed_email
+    event_type: payment.failed
+    channel: email
+    category: transactional
+    template_name: payment_failed
+
+  - id: r_payment_failed_sms
+    event_type: payment.failed
+    channel: sms
+    category: transactional
+    template_name: payment_failed
+
+  - id: r_payment_completed_email
+    event_type: payment.completed
+    channel: email
+    category: transactional
+    template_name: payment_completed
+
+  - id: r_payment_completed_sms
+    event_type: payment.completed
+    channel: sms
+    category: transactional
+    template_name: payment_completed
+
+  - id: r_payment_completed_webhook
+    event_type: payment.completed
+    channel: webhook
+    category: transactional
+    template_name: null
+
+  - id: r_reminder_scheduled_email
+    event_type: reminder.scheduled
+    channel: email
+    category: reminder
+    template_name: reminder

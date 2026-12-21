@@ -125,7 +125,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 
 ### M3: Rules, Preferences, Templates & Lifecycle
 
-#### T-9: Declarative YAML Notification Rules Engine
+- [x] **T-9: Declarative YAML Notification Rules Engine**
 - **Implements:** `FR-5`
 - **Depends on:** `T-1`
 - **Goal:** Load, strictly validate on startup, and evaluate YAML rules mapping `event_type` (+ optional exact payload equality) to `(channel, category, template_name)`.
@@ -392,7 +392,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-2` | Event-level idempotency & conflict | `T-5`, `T-6`, `T-32` | `reliability/idempotency.py`, `events/service.py` | `test_event_schemas.py`, `test_post_events.py`, `test_duplicate_events.py` | 🔄 Implemented (`T-6`; chaos suite in `T-32`) |
 | `FR-3` | `GET /events/{id}` inspection | `T-7` | `api/routes/events.py`, `events/service.py`, `schemas/events.py` | `test_get_event.py` | ✅ Implemented (`T-7`) |
 | `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/service.py`, `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | ✅ Implemented (`T-8`; chaos suite in `T-32`) |
-| `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | ⏳ Pending |
+| `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `config/rules/default.yaml`, `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | 🔄 Partial (`T-9` done; fan-out in `T-13`) |
 | `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `notifications/preferences.py`, `api/routes/preferences.py` | `test_preferences*.py`, `test_webhook_rl_and_prefs.py` | ⏳ Pending |
 | `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py` | 🔄 Schema done (`T-3`) |
 | `FR-8` | Template CRUD API *(Could)* | `T-35` | `api/routes/templates.py` | `test_templates_api.py` | ⏳ Deferred |

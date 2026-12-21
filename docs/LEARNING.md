@@ -61,6 +61,11 @@
 - **Mistake:** `redis 8.2.1` types `xrange()` with an optional/wide union return type, triggering 13 `mypy` errors in the test file until wrapped in a typed `_read_stream()` helper.
 - **Next time:** Put thin typed helpers around `redis.asyncio` stream read commands so tests stay clean under strict `mypy`.
 
+### 2026-12-21 — T-9 Declarative YAML Notification Rules Engine
+- **Learned:** Checking `type(actual) is type(expected) and actual == expected` prevents Python's `1 == True` quirk when matching YAML rule conditions; keeping webhook `template_name` nullable while requiring it on email/sms/push catches config mistakes at startup.
+- **Mistake:** None during implementation — declaring `pyyaml` explicitly + `types-PyYAML` made strict `mypy` pass on the first run.
+- **Next time:** Confirm `ADR-005` (preference evaluation timing) before coding `T-10`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

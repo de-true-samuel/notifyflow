@@ -13,6 +13,7 @@ dependencies = [
     "asyncpg",
     "fastapi",
     "pydantic-settings",
+    "pyyaml",
     "redis",
     "sqlalchemy[asyncio]",
     "uvicorn[standard]",
@@ -25,6 +26,7 @@ dev = [
     "pytest",
     "pytest-asyncio",
     "ruff",
+    "types-PyYAML",
 ]
 
 [tool.hatch.build.targets.wheel]

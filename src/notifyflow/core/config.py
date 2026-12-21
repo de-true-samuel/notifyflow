@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     outbox_poll_interval_seconds: float = 0.5
     outbox_batch_size: int = 100
 
+    # Rules & preferences (T-9)
+    rules_config_path: str = "config/rules/default.yaml"
+
     # Health probes (T-2)
     health_check_timeout_seconds: float = 2.0
 
