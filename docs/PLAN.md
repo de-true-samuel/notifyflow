@@ -103,7 +103,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Relay publishing, rule evaluation.
 - **Verify:** `uv run pytest tests/integration/test_post_events.py`
 
-#### T-7: `GET /events/{event_id}` Inspection Endpoint
+- [x] **T-7: `GET /events/{event_id}` Inspection Endpoint**
 - **Implements:** `FR-3`
 - **Depends on:** `T-6`
 - **Goal:** Return event metadata + list of generated notifications (empty list before processing).
@@ -390,7 +390,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 |---|---|---|---|---|---|
 | `FR-1` | `POST /events` async `202` + validation | `T-3`, `T-5`, `T-6` | `db/models.py` (`events`), `schemas/events.py`, `api/routes/events.py`, `events/service.py` | `test_migrations.py`, `test_event_schemas.py`, `test_post_events.py` | ✅ Implemented (`T-6`) |
 | `FR-2` | Event-level idempotency & conflict | `T-5`, `T-6`, `T-32` | `reliability/idempotency.py`, `events/service.py` | `test_event_schemas.py`, `test_post_events.py`, `test_duplicate_events.py` | 🔄 Implemented (`T-6`; chaos suite in `T-32`) |
-| `FR-3` | `GET /events/{id}` inspection | `T-7` | `api/routes/events.py` | `test_get_event.py` | ⏳ Pending |
+| `FR-3` | `GET /events/{id}` inspection | `T-7` | `api/routes/events.py`, `events/service.py`, `schemas/events.py` | `test_get_event.py` | ✅ Implemented (`T-7`) |
 | `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/service.py`, `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | 🔄 Outbox write done (`T-6`; relay in `T-8`) |
 | `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | ⏳ Pending |
 | `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `notifications/preferences.py`, `api/routes/preferences.py` | `test_preferences*.py`, `test_webhook_rl_and_prefs.py` | ⏳ Pending |

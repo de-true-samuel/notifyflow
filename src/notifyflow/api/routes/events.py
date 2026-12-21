@@ -13,8 +13,13 @@ from pydantic import ValidationError
 from notifyflow.api.deps import get_db_session, require_scopes
 from notifyflow.core.errors import AppError
 from notifyflow.core.security import AuthenticatedKey
-from notifyflow.events.service import ingest_event
-from notifyflow.schemas.events import EventAcceptedResponse, EventCreate, ensure_payload_size
+from notifyflow.events.service import get_event, ingest_event
+from notifyflow.schemas.events import (
+    EventAcceptedResponse,
+    EventCreate,
+    EventDetailResponse,
+    ensure_payload_size,
+)
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -87,3 +92,13 @@ async def create_event(
     )
     status_code = 202 if result.status == "accepted" else 200
     return JSONResponse(status_code=status_code, content=response_dto.model_dump(mode="json"))
+
+
+@router.get("/{event_id}", response_model=EventDetailResponse)
+async def inspect_event(
+    event_id: str,
+    _key: Annotated[AuthenticatedKey, Depends(require_scopes("producer"))],
+    session: Annotated[Any, Depends(get_db_session)],
+) -> EventDetailResponse:
+    """Return persisted event metadata and generated notification summaries."""
+    return await get_event(session, event_id)

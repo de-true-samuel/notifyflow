@@ -98,3 +98,30 @@ class EventAcceptedResponse(BaseModel):
         if not isinstance(value, (datetime, str)):
             raise ValueError("received_at must be a timezone-aware timestamp.")
         return ensure_utc(value)
+
+
+class EventNotificationSummary(BaseModel):
+    """Summary of a notification generated from an event (docs/ARCHITECTURE.md §5.4)."""
+
+    id: str
+    channel: str
+    category: str
+    template_name: str | None = None
+    template_version: int | None = None
+    status: str
+    attempt_count: int
+    last_error: str | None = None
+
+
+class EventDetailResponse(BaseModel):
+    """Response body for ``GET /events/{event_id}`` (FR-3)."""
+
+    event_id: str
+    event_type: str
+    source: str
+    subject_id: str
+    status: str
+    occurred_at: datetime
+    scheduled_for: datetime | None = None
+    created_at: datetime
+    notifications: list[EventNotificationSummary] = Field(default_factory=list)

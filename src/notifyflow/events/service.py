@@ -12,11 +12,15 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from notifyflow.core.clock import format_utc_iso, utc_now
-from notifyflow.core.errors import ConflictError
+from notifyflow.core.errors import ConflictError, NotFoundError
 from notifyflow.core.ids import generate_id
-from notifyflow.db.models import Event, OutboxEvent
+from notifyflow.db.models import Event, Notification, OutboxEvent, Template
 from notifyflow.reliability.idempotency import compute_event_payload_hash
-from notifyflow.schemas.events import EventCreate
+from notifyflow.schemas.events import (
+    EventCreate,
+    EventDetailResponse,
+    EventNotificationSummary,
+)
 
 EVENTS_INGEST_STREAM = "events:ingest"
 
@@ -106,4 +110,49 @@ async def ingest_event(session: AsyncSession, data: EventCreate) -> IngestResult
         event_id=existing.id,
         status="duplicate",
         received_at=existing.created_at,
+    )
+
+
+async def get_event(session: AsyncSession, event_id: str) -> EventDetailResponse:
+    """Return event metadata and summaries of generated notifications (FR-3)."""
+    event = await session.get(Event, event_id)
+    if event is None:
+        raise NotFoundError(
+            code="EVENT_NOT_FOUND",
+            message=f"Event {event_id!r} was not found.",
+            details={"event_id": event_id},
+        )
+
+    stmt = (
+        select(Notification, Template.name, Template.version)
+        .outerjoin(Template, Notification.template_id == Template.id)
+        .where(Notification.event_id == event_id)
+        .order_by(Notification.created_at.asc(), Notification.id.asc())
+    )
+    rows = (await session.execute(stmt)).all()
+
+    notifications = [
+        EventNotificationSummary(
+            id=notification.id,
+            channel=notification.channel,
+            category=notification.category,
+            template_name=template_name,
+            template_version=template_version,
+            status=notification.status,
+            attempt_count=notification.attempt_count,
+            last_error=notification.last_error,
+        )
+        for notification, template_name, template_version in rows
+    ]
+
+    return EventDetailResponse(
+        event_id=event.id,
+        event_type=event.event_type,
+        source=event.source,
+        subject_id=event.subject_id,
+        status=event.status,
+        occurred_at=event.occurred_at,
+        scheduled_for=event.scheduled_for,
+        created_at=event.created_at,
+        notifications=notifications,
     )
