@@ -21,6 +21,11 @@
 - **Mistake:** *(None yet — project hasn't entered coding; watch out for scope creep across M0–M9!)*
 - **Next time:** Confirm `OQ-1`–`OQ-5` and flip core ADRs to `Accepted` *before* issuing Task `T-1`, and run one task per fresh session.
 
+### 2026-12-21 — T-1 Project Tooling, FastAPI App Factory & GET /health
+- **Learned:** Returning `X-Request-ID` directly inside global exception handlers guarantees unhandled `500` responses still carry the header even when Starlette bypasses HTTP middleware post-processing; stdlib Crockford Base32 ULIDs keep `T-1` dependency-light and strictly monotonic inside same-ms bursts.
+- **Mistake:** Initially missed a `starlette` deprecation warning (`httpx` vs `httpx2`) until `uv sync` pulled `starlette 1.11.2`.
+- **Next time:** Present planned changes and decisions upfront before starting every new `T-x`, and keep verifying resolved package versions from `uv` instead of assuming.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

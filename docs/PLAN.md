@@ -45,7 +45,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 
 ### M1: Walking Skeleton & Auth Foundation
 
-#### T-1: Project Tooling, FastAPI App Factory & `GET /health`
+- [x] **T-1: Project Tooling, FastAPI App Factory & `GET /health`**
 - **Implements:** `NFR-10`
 - **Depends on:** `T-0`, **confirm `OQ-1` / `ADR-001` (Python `3.12` vs `3.14`)**
 - **Goal:** Bootable FastAPI skeleton with `uv`, `ruff`, `mypy`, `pytest`, error envelope, and GitHub Actions CI.
@@ -415,9 +415,9 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `NFR-2` | Outbox durability across Redis outage | `T-6`, `T-8`, `T-32` | `events/outbox.py` | `test_redis_outage_and_recovery.py` | ⏳ Pending |
 | `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_worker_crash_xautoclaim.py` | ⏳ Pending |
 | `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_channel_isolation_dlq.py` | ⏳ Pending |
-| `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py` | `test_event_schemas.py` | ⏳ Pending |
+| `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py` | `test_health_and_errors.py`, `test_event_schemas.py` | 🔄 Partial (`T-1` done) |
 | `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `templates/renderer.py` | `test_security.py`, `test_ssrf.py`, `test_template_renderer.py` | ⏳ Pending |
 | `NFR-7` | Horizontal scaling & benchmark | `T-17`, `T-25`, `T-34` | `docker-compose.yml`, `scripts/loadtest/` | `TESTING_AND_LOAD.md` table | ⏳ Pending |
-| `NFR-8` | Fast unit / real integration suites | `T-1`, `T-2`, `T-32` | `tests/` | CI run | ⏳ Pending |
+| `NFR-8` | Fast unit / real integration suites | `T-1`, `T-2`, `T-32` | `tests/` | CI run | 🔄 Partial (`T-1` done) |
 | `NFR-9` | Single-command Docker Compose | `T-2`, `T-17`, `T-25`, `T-30` | `docker-compose.yml`, `Dockerfile` | manual smoke check | ⏳ Pending |
-| `NFR-10` | `ruff` + `mypy` + `pytest` CI | `T-1`, `T-33` | `.github/workflows/ci.yml`, `pyproject.toml` | GitHub Actions CI | ⏳ Pending |
+| `NFR-10` | `ruff` + `mypy` + `pytest` CI | `T-1`, `T-33` | `.github/workflows/ci.yml`, `pyproject.toml` | `tests/unit/test_health_and_errors.py`, GitHub Actions CI | 🔄 Implemented (`T-1` done; CI run pending push) |
