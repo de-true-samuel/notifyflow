@@ -330,7 +330,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Log aggregation backend (Loki/ELK).
 - **Verify:** `uv run pytest tests/unit/test_logging.py`
 
-#### T-30: Prometheus Metrics, Admin APIs & `[SHOULD]` Grafana Dashboard
+- [x] **T-30a: Prometheus `/metrics` & 4 `/admin/*` Inspection APIs** *(split per plan; `T-30b` adds Prometheus/Grafana Compose provisioning)*
 - **Implements:** `FR-20`, `FR-22`, `FR-23`
 - **Depends on:** `T-17`, `T-20`, `T-27`
 - **Goal:** Expose `/metrics` and all 4 admin inspection endpoints (`/admin/queues`, `/admin/workers`, `/admin/failed-deliveries`, `/admin/providers`), plus Compose monitoring profile. *(If diff exceeds ~6 files, split into `T-30a` metrics+admin and `T-30b` Prometheus/Grafana provisioning.)*
@@ -407,9 +407,9 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-17` | Per-provider/destination rate limiting | `T-21`, `T-26`, `T-32` | `reliability/rate_limit.py`, `workers/delivery_worker.py` | `test_rate_limit.py`, `test_webhook_rl_and_prefs.py`, `test_rate_limit_and_retry_after.py` | ✅ Implemented (`T-26`; chaos in `T-32`) |
 | `FR-18` | API-key auth & RBAC scopes | `T-4` | `db/models.py` (`api_keys`), `core/security.py`, `api/deps.py`, `scripts/create_api_key.py` | `test_migrations.py`, `test_security.py`, `test_auth.py` | ✅ Implemented (`T-4`) |
 | `FR-19` | Scheduled notifications *(Should)* | `T-28` | `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_scheduler.py` | ✅ Implemented (`T-28`) |
-| `FR-20` | Admin inspection APIs | `T-30` | `api/routes/admin.py` | `test_admin_and_metrics.py` | ⏳ Pending |
+| `FR-20` | Admin inspection APIs | `T-30a` | `api/routes/admin.py`, `notifications/admin.py`, `schemas/admin.py` | `test_admin_and_metrics.py` | ✅ Implemented (`T-30a`) |
 | `FR-21` | Structured JSON logging | `T-29` | `observability/logging.py`, `main.py`, `workers/*.py` | `test_logging.py` | ✅ Implemented (`T-29`) |
-| `FR-22` | Prometheus `/metrics` | `T-30` | `observability/metrics.py` | `test_admin_and_metrics.py` | ⏳ Pending |
+| `FR-22` | Prometheus `/metrics` | `T-30a` | `observability/metrics.py`, `main.py`, `events/service.py` | `test_admin_and_metrics.py` | ✅ Implemented (`T-30a`; Grafana in `T-30b`) |
 | `FR-23` | Grafana + OpenTelemetry *(Should)* | `T-30`, `T-31` | `observability/tracing.py`, `docker/grafana/` | `test_tracing.py` | ⏳ Pending |
 | `NFR-1` | `POST /events` p95 < 50 ms | `T-6`, `T-34` | `api/routes/events.py` | `scripts/loadtest/` | ⏳ Pending |
 | `NFR-2` | Outbox durability across Redis outage | `T-6`, `T-8`, `T-32` | `events/service.py`, `events/outbox.py` | `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | 🔄 Implemented (`T-8`; chaos suite in `T-32`) |

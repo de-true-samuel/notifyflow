@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 
 from notifyflow import __version__
+from notifyflow.api.routes.admin import router as admin_router
 from notifyflow.api.routes.events import router as events_router
 from notifyflow.api.routes.health import router as health_router
 from notifyflow.api.routes.notifications import router as notifications_router
@@ -22,6 +23,7 @@ from notifyflow.core.ids import generate_id
 from notifyflow.db.redis import check_redis_health, create_redis_client
 from notifyflow.db.session import check_db_health, create_engine, create_session_factory
 from notifyflow.observability.logging import configure_logging, log_context
+from notifyflow.observability.metrics import render_metrics
 
 http_logger = logging.getLogger("notifyflow.http")
 
@@ -98,6 +100,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(preferences_router)
     app.include_router(templates_router)
     app.include_router(webhooks_router)
+    app.include_router(admin_router)
+
+    if resolved_settings.prometheus_enabled:
+
+        @app.get(resolved_settings.prometheus_metrics_path, include_in_schema=False)
+        async def prometheus_metrics() -> Response:
+            payload, content_type = render_metrics()
+            return Response(content=payload, media_type=content_type)
+
     return app
 
 

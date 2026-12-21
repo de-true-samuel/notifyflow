@@ -15,6 +15,7 @@ from notifyflow.core.clock import format_utc_iso, utc_now
 from notifyflow.core.errors import ConflictError, NotFoundError
 from notifyflow.core.ids import generate_id
 from notifyflow.db.models import Event, Notification, OutboxEvent, Template
+from notifyflow.observability.metrics import EVENTS_RECEIVED_TOTAL
 from notifyflow.reliability.idempotency import compute_event_payload_hash
 from notifyflow.schemas.events import (
     EventCreate,
@@ -89,6 +90,7 @@ async def ingest_event(session: AsyncSession, data: EventCreate) -> IngestResult
                     last_error=None,
                 )
             )
+            EVENTS_RECEIVED_TOTAL.labels(event_type=data.event_type, status="accepted").inc()
             return IngestResult(
                 event_id=data.event_id,
                 status="accepted",
@@ -106,6 +108,7 @@ async def ingest_event(session: AsyncSession, data: EventCreate) -> IngestResult
             details={"event_id": data.event_id},
         )
 
+    EVENTS_RECEIVED_TOTAL.labels(event_type=existing.event_type, status="duplicate").inc()
     return IngestResult(
         event_id=existing.id,
         status="duplicate",

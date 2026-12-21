@@ -166,6 +166,11 @@
 - **Mistake:** Initially called `root.handlers.clear()`, which caused `caplog.records` to be empty even though valid JSON was printed to stdout.
 - **Next time:** Confirm `prometheus-client` dependency and whether to split `T-30` (`T-30a` metrics + `/admin/*` APIs vs `T-30b` Prometheus/Grafana provisioning) before coding.
 
+### 2026-12-21 — T-30a Prometheus `/metrics` & Admin Inspection APIs
+- **Learned:** Using a dedicated `CollectorRegistry` avoids duplicate-metric registration errors in repeated `create_app()` test calls, and computing `/admin/providers` health from rolling `delivery_attempts` rows surfaces accurate cross-process health without extra worker scrape ports.
+- **Mistake:** `ruff` `B008` flagged `Query(default=...)` parameter defaults (switched cleanly to `Annotated[..., Query(...)]`).
+- **Next time:** Add Prometheus & Grafana provisioning under Compose `--profile monitoring` in `T-30b`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

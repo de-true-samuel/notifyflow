@@ -16,6 +16,7 @@ dependencies = [
     "fastapi",
     "httpx2",
     "jinja2",
+    "prometheus-client>=0.27.0",
     "pydantic-settings",
     "pyyaml",
     "redis",

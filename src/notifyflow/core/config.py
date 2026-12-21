@@ -80,6 +80,10 @@ class Settings(BaseSettings):
     webhook_allowed_private_hosts: str = "localhost,127.0.0.1,webhook-sink"
     webhook_timeout_seconds: float = 10.0
 
+    # Observability (T-30)
+    prometheus_enabled: bool = True
+    prometheus_metrics_path: str = "/metrics"
+
     # Health probes (T-2)
     health_check_timeout_seconds: float = 2.0
 

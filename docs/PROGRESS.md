@@ -199,8 +199,14 @@
   - Updated `src/notifyflow/main.py` (`configure_logging`, `log_context(request_id=...)`, HTTP completion log with `method`, `path`, `status_code`, `latency_ms`), `src/notifyflow/workers/base.py` (binds `event_id`/`notification_id` per stream message), and all 4 worker entrypoints (`outbox_worker`, `event_worker`, `delivery_worker`, `scheduler_worker`) to use `configure_logging`.
   - Verified: `209 passed` (`test_logging.py` + full suite), `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
 
+- **T-30a (Prometheus `/metrics` & 4 `/admin/*` Inspection APIs — complete!):**
+  - Merged `feat/t-29-structured-logging` into `main` (fast-forward) and pushed `origin/main` (`e63fdae`); branched `feat/t-30a-metrics-admin`.
+  - Added dep: `prometheus-client==0.27.0` (owner approved).
+  - Implemented `src/notifyflow/observability/metrics.py` (all 9 `FR-22` metrics on dedicated `REGISTRY` + `render_metrics()`), `src/notifyflow/schemas/admin.py`, `src/notifyflow/notifications/admin.py` (queries Redis Streams `XLEN`/`XINFO GROUPS`/`XINFO CONSUMERS` + PG outbox/`DEAD_LETTER`/rolling `delivery_attempts` health), layer-pure `src/notifyflow/api/routes/admin.py` (AST-verified zero DB/Redis imports, all 4 `/admin/*` routes enforce `admin` scope), `events_received_total` counter in `events/service.py`, `prometheus_enabled`/`prometheus_metrics_path` in `core/config.py`, and mounted `/metrics` + `admin_router` in `main.py`.
+  - Verified: `212 passed in 33.97s`, `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
+
 ## In Progress
-- None (`T-29` closed; awaiting owner OK on `T-30` plan for Prometheus `/metrics`, 4 `/admin/*` endpoints, and optional Grafana provisioning).
+- None (`T-30a` closed; awaiting owner OK on `T-30b` plan for Prometheus & Grafana provisioning under `--profile monitoring`).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -227,8 +233,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Merge `feat/t-29-structured-logging` into `main` (fast-forward) and branch `feat/t-30-metrics-admin` off `main`.
-2. Present **`T-30` plan** (Prometheus `/metrics`, 4 `/admin/*` endpoints, and Compose monitoring profile — deciding whether to split `T-30a`/`T-30b` and worker scrape design) and wait for owner OK before coding.
+1. Merge `feat/t-30a-metrics-admin` into `main` (fast-forward) and branch `feat/t-30b-monitoring-compose` off `main`.
+2. Present **`T-30b` plan** (`docker/prometheus/prometheus.yml`, Grafana datasource & dashboard JSON, `prometheus` + `grafana` Compose `--profile monitoring`) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).
