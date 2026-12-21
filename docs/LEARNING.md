@@ -41,6 +41,11 @@
 - **Mistake:** Forgot to annotate `_build_protected_app()` return type in the initial test draft (caught and fixed before running `mypy`).
 - **Next time:** Always run `mypy` across `scripts/` too when adding CLI utilities, and keep `M1` cleanly merged before opening `M2`.
 
+### 2026-12-21 — T-5 Event Schemas, Payload Size Guard & Canonical Hash
+- **Learned:** In Pydantic v2, `default_factory` does not run when JSON explicitly sends `null`, so `mode="before"` validators handling `None` ensure both omitted and `null` `event_id`/`occurred_at` generate valid defaults cleanly.
+- **Mistake:** Initial test file docstring exceeded the 100-char `ruff` line limit (caught and wrapped before verification).
+- **Next time:** Review `ADR-004` explicitly with the owner before locking idempotency/conflict HTTP behavior in `T-6`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

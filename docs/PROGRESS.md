@@ -37,8 +37,14 @@
   - Implemented `src/notifyflow/core/security.py` (`nf_live_` key generation, SHA-256 hashing, `hmac.compare_digest`, header extraction preferring `X-API-Key` over Bearer, scope validation with `admin` override, `authenticate_api_key`, `create_api_key_record`), `src/notifyflow/api/deps.py` (`get_db_session`, `get_authenticated_key`, `require_scopes`), and `scripts/create_api_key.py`.
   - Wrote failing tests first (TDD) in `tests/unit/test_security.py` and `tests/integration/test_auth.py`, then implemented to green: `42 passed`, `ruff check`, `ruff format --check`, `mypy src tests scripts/create_api_key.py` (26 files).
 
+- **T-5 (Event Schemas, Payload Size Guard & Canonical Hash — complete):**
+  - Merged `feat/t-4-api-key-auth` into `main` (fast-forward) and pushed `origin/main` (`7b1445c`); branched `feat/t-5-event-schemas`.
+  - No new dependencies added.
+  - Implemented `src/notifyflow/schemas/events.py` (`EventCreate`, `EventAcceptedResponse`, `ensure_payload_size`) and `src/notifyflow/reliability/idempotency.py` (`compute_event_payload_hash`, `build_notification_idempotency_key`).
+  - Verified: `67 passed in 23.68s`, `ruff check`, `ruff format --check`, `mypy src tests scripts/create_api_key.py` (30 files).
+
 ## In Progress
-- None (**Milestone `M1` complete**; awaiting owner OK on `T-5` plan before starting `M2`).
+- None (`T-5` closed; awaiting owner OK on `T-6` plan & `ADR-004` confirmation before coding `POST /events`).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -59,8 +65,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-4-api-key-auth` into `main` (or branch `T-5` off it).
-2. Present **`T-5` plan** (`schemas/events.py`, `reliability/idempotency.py`, `tests/unit/test_event_schemas.py` — Milestone `M2`) and wait for owner OK before coding.
+1. Optionally merge `feat/t-5-event-schemas` into `main` (or branch `T-6` off it).
+2. Present **`T-6` plan** (`POST /events` + atomic outbox write, idempotency/conflict handling, `ADR-004` confirmation) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

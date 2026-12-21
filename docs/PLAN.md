@@ -85,7 +85,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 
 ### M2: Event Ingestion & Transactional Outbox
 
-#### T-5: Event Schemas, Payload Size Guard & Canonical Hash
+- [x] **T-5: Event Schemas, Payload Size Guard & Canonical Hash**
 - **Implements:** `FR-1`, `FR-2`, `NFR-5`
 - **Depends on:** `T-1`
 - **Goal:** Pure validation DTOs and canonical SHA-256 payload hashing.
@@ -388,8 +388,8 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 
 | Req ID | Summary | Task(s) | Code (Target) | Tests (Target) | Status |
 |---|---|---|---|---|---|
-| `FR-1` | `POST /events` async `202` + validation | `T-3`, `T-5`, `T-6` | `db/models.py` (`events`), `api/routes/events.py`, `events/service.py` | `test_migrations.py`, `test_event_schemas.py`, `test_post_events.py` | 🔄 Schema done (`T-3`) |
-| `FR-2` | Event-level idempotency & conflict | `T-5`, `T-6`, `T-32` | `reliability/idempotency.py`, `events/service.py` | `test_post_events.py`, `test_duplicate_events.py` | ⏳ Pending |
+| `FR-1` | `POST /events` async `202` + validation | `T-3`, `T-5`, `T-6` | `db/models.py` (`events`), `schemas/events.py`, `api/routes/events.py`, `events/service.py` | `test_migrations.py`, `test_event_schemas.py`, `test_post_events.py` | 🔄 Partial (`T-3`, `T-5` done) |
+| `FR-2` | Event-level idempotency & conflict | `T-5`, `T-6`, `T-32` | `reliability/idempotency.py`, `events/service.py` | `test_event_schemas.py`, `test_post_events.py`, `test_duplicate_events.py` | 🔄 Partial (`T-5` done) |
 | `FR-3` | `GET /events/{id}` inspection | `T-7` | `api/routes/events.py` | `test_get_event.py` | ⏳ Pending |
 | `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | 🔄 Schema done (`T-3`) |
 | `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | ⏳ Pending |
@@ -415,7 +415,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `NFR-2` | Outbox durability across Redis outage | `T-6`, `T-8`, `T-32` | `events/outbox.py` | `test_redis_outage_and_recovery.py` | ⏳ Pending |
 | `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_worker_crash_xautoclaim.py` | ⏳ Pending |
 | `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_channel_isolation_dlq.py` | ⏳ Pending |
-| `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py` | `test_health_and_errors.py`, `test_event_schemas.py` | 🔄 Partial (`T-1` done) |
+| `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py`, `schemas/events.py` | `test_health_and_errors.py`, `test_event_schemas.py` | ✅ Implemented (`T-1`, `T-5`) |
 | `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `templates/renderer.py` | `test_security.py`, `test_auth.py`, `test_ssrf.py`, `test_template_renderer.py` | 🔄 Partial (`T-4` done) |
 | `NFR-7` | Horizontal scaling & benchmark | `T-17`, `T-25`, `T-34` | `docker-compose.yml`, `scripts/loadtest/` | `TESTING_AND_LOAD.md` table | ⏳ Pending |
 | `NFR-8` | Fast unit / real integration suites | `T-1`, `T-2`, `T-32` | `tests/` | `tests/unit/`, `tests/integration/test_ready.py` | 🔄 Partial (`T-1`, `T-2` done) |
