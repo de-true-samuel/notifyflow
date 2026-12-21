@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "chore/**"]
   pull_request:
     branches: [main]
 
@@ -31,7 +31,7 @@ jobs:
         run: uv run ruff format --check .
 
       - name: Typecheck with mypy
-        run: uv run mypy src tests
+        run: uv run mypy src tests scripts/create_api_key.py scripts/webhook_sink.py scripts/demo.py
 
       - name: Run unit tests
         run: uv run pytest tests/unit

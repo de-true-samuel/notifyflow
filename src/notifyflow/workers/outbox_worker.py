@@ -9,22 +9,15 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
-import signal
 
 from notifyflow.core.config import get_settings
 from notifyflow.db.redis import create_redis_client
 from notifyflow.db.session import create_engine, create_session_factory
 from notifyflow.events.outbox import relay_outbox_batch
 from notifyflow.observability.logging import configure_logging
+from notifyflow.workers.base import install_signal_handlers
 
 logger = logging.getLogger(__name__)
-
-
-def _install_signal_handlers(stop_event: asyncio.Event) -> None:
-    loop = asyncio.get_running_loop()
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        with contextlib.suppress(NotImplementedError):
-            loop.add_signal_handler(sig, stop_event.set)
 
 
 async def run_outbox_worker() -> None:
@@ -33,7 +26,7 @@ async def run_outbox_worker() -> None:
     configure_logging(settings.log_level, settings.log_format)
 
     stop_event = asyncio.Event()
-    _install_signal_handlers(stop_event)
+    install_signal_handlers(stop_event)
 
     engine = create_engine(settings)
     session_factory = create_session_factory(engine)

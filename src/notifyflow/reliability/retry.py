@@ -5,6 +5,7 @@ Follows docs/RELIABILITY_AND_FAILURE_MODES.md §4 (T-19, FR-14, ADR-006).
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -108,6 +109,8 @@ def parse_retry_after(
         seconds_parsed = seconds
 
     if seconds_parsed is not None:
+        if not math.isfinite(seconds_parsed):
+            return None
         return min(max_delay_seconds, max(0.0, seconds_parsed))
 
     # RFC 7231 HTTP-date

@@ -191,10 +191,15 @@
 - **Mistake:** One print string in `scripts/demo.py` hit 101 characters (`E501`).
 - **Next time:** When rebuilding the live Compose stack, remember `docker compose up --build -d` updates `notifyflow-api-1` and launches all new workers (`worker-outbox`, `worker-events`, `worker-scheduler`, `worker-email`, `worker-sms`, `worker-push`, `worker-webhook`).
 
+### 2026-12-21 — Minor Tech-Debt Cleanup (`chore/tech-debt-cleanup`)
+- **Learned:** Setting an explicit `uid: Prometheus` in Grafana's provisioned datasource YAML ensures dashboard panels referencing `"uid": "Prometheus"` resolve reliably on first boot instead of hitting a random generated UID.
+- **Mistake:** `parse_retry_after` previously accepted `nan`/`inf`/`-inf` strings via `float()`; fixed with `math.isfinite()`.
+- **Next time:** Consider adding PostgreSQL + Redis service containers to `.github/workflows/ci.yml` so `tests/integration` and `tests/failure` also run on every PR.
+
 ### 2026-12-21 — Live Stack Hardening (`fix/compose-migrate-and-worker-metrics`)
 - **Learned:** Testing Grafana dashboard expressions against live `/api/ds/query` caught a subtle PromQL bug: `delivered + failed` yields an empty vector when `failed` has zero series since boot (fixed with `or vector(0)` and `clamp_min(..., 1e-9)` instead of `1`).
 - **Mistake:** `Dockerfile` initially didn't copy `alembic.ini` / `alembic/`, and `create_api_key.py` prints `prefix=nf_live_...` before the full `API_KEY` line.
-- **Next time:** Also increment `notifications_dlq_total` when `StreamConsumer` moves poison-pill messages to `notifications:dlq`, and wipe stale `notifyflow_redis_data` together with `notifyflow_postgres_data` when doing clean-slate stack tests.
+- **Next time:** Wipe stale `notifyflow_redis_data` together with `notifyflow_postgres_data` when doing clean-slate stack tests.
 
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
