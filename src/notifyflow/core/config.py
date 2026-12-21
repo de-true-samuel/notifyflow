@@ -70,8 +70,22 @@ class Settings(BaseSettings):
     email_from_address: str = "noreply@notifyflow.local"
     email_timeout_seconds: float = 10.0
 
+    # Webhooks & security (T-22)
+    webhook_secret_encryption_key: str = ""
+    webhook_allowed_private_hosts: str = "localhost,127.0.0.1,webhook-sink"
+    webhook_timeout_seconds: float = 10.0
+
     # Health probes (T-2)
     health_check_timeout_seconds: float = 2.0
+
+    @property
+    def allowed_private_hosts_set(self) -> frozenset[str]:
+        """Return normalized dev-only SSRF private-host allow-list entries."""
+        return frozenset(
+            host.strip().lower()
+            for host in self.webhook_allowed_private_hosts.split(",")
+            if host.strip()
+        )
 
 
 @lru_cache(maxsize=1)

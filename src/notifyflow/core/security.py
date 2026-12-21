@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
+from cryptography.fernet import Fernet
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -20,6 +21,7 @@ from notifyflow.core.ids import generate_id
 from notifyflow.db.models import ApiKey
 
 API_KEY_PREFIX = "nf_live_"
+WEBHOOK_SECRET_PREFIX = "whsec_"
 VALID_SCOPES: frozenset[str] = frozenset({"producer", "preferences", "admin"})
 ADMIN_SCOPE = "admin"
 
@@ -57,6 +59,23 @@ def verify_api_key_hash(raw_key: str, expected_hash: str) -> bool:
     """Constant-time verification of a raw API key against its SHA-256 hex digest."""
     computed = hash_api_key(raw_key)
     return hmac.compare_digest(computed, expected_hash)
+
+
+def generate_webhook_secret() -> str:
+    """Generate a high-entropy webhook HMAC signing secret."""
+    return f"{WEBHOOK_SECRET_PREFIX}{secrets.token_urlsafe(32)}"
+
+
+def encrypt_secret(plaintext: str, encryption_key: str) -> str:
+    """Encrypt a secret at rest using Fernet symmetric authenticated encryption."""
+    fernet = Fernet(encryption_key.encode("utf-8"))
+    return fernet.encrypt(plaintext.encode("utf-8")).decode("utf-8")
+
+
+def decrypt_secret(ciphertext: str, encryption_key: str) -> str:
+    """Decrypt a Fernet-encrypted secret back to plaintext."""
+    fernet = Fernet(encryption_key.encode("utf-8"))
+    return fernet.decrypt(ciphertext.encode("utf-8")).decode("utf-8")
 
 
 def generate_api_key() -> tuple[str, str, str]:

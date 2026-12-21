@@ -12,6 +12,7 @@ dependencies = [
     "aiosmtplib",
     "alembic",
     "asyncpg",
+    "cryptography",
     "fastapi",
     "jinja2",
     "pydantic-settings",

@@ -1,7 +1,7 @@
 # ADR-008: Webhook Signing, Secret Encryption & SSRF Defense
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)`
+- **Status:** `Accepted` (2026-12-21)
 
 ## Context
 Outbound webhooks make NotifyFlow send HTTP `POST` requests to user-supplied URLs. That introduces two serious risks:

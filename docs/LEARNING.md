@@ -126,6 +126,11 @@
 - **Mistake:** Minor line-wrap formatting in `delivery_worker.py` caught by `ruff format --check`.
 - **Next time:** Confirm `ADR-008` and approve `cryptography` before coding Webhook CRUD + SSRF + `Fernet` in `T-22`.
 
+### 2026-12-21 — T-22 Webhook Endpoint CRUD, `Fernet` & SSRF Guard
+- **Learned:** Inspecting *every* resolved IP from `socket.getaddrinfo` (not just the first) blocks multi-A-record DNS attacks that mix one public IP with one RFC1918 IP, and soft-deactivating webhooks preserves historical FK audit links.
+- **Mistake:** None — clean first-try green (`184 passed`, 86 files typed).
+- **Next time:** Re-run `validate_webhook_url` immediately before sending in `HttpWebhookProvider` (`T-24`) to guard against DNS rebinding, and disable redirects.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

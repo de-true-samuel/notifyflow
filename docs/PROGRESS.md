@@ -144,8 +144,15 @@
   - Added rate-limit settings (`core/config.py`), `src/notifyflow/reliability/rate_limit.py` (uses Redis `TIME` inside Lua), and wired provider + webhook destination checks into `workers/delivery_worker.py` (`_defer_for_rate_limit`).
   - Verified: `168 passed in 44.13s` (incl. 20-coroutine atomic burst allowing exactly 5, window expiry, Redis-down fail-closed warning, and deferred worker preserving `attempt_count == 0`), `ruff check`, `ruff format --check` (111 files), `mypy src tests scripts/create_api_key.py` (80 files).
 
+- **T-22 (Webhook Endpoint CRUD, `Fernet` Encryption & SSRF Guard — complete, closes Milestone `M5`!):**
+  - Merged `feat/t-21-rate-limiter` into `main` (fast-forward) and pushed `origin/main` (`57208de`); branched `feat/t-22-webhooks-crud`.
+  - Flipped **`ADR-008`** (`HMAC-SHA256`, `Fernet`, dual-time SSRF validation, no redirects) to `Accepted`.
+  - Added dep: `cryptography 51.0.1` (owner approved) and updated gitignored `.env` with a generated Fernet key (redacted).
+  - Implemented `core/ssrf.py` (`validate_webhook_url`), Fernet helpers in `core/security.py` (`generate_webhook_secret`, `encrypt_secret`, `decrypt_secret`), `schemas/webhooks.py`, `notifications/webhooks.py` (soft-deactivate on `DELETE`), layer-pure `api/routes/webhooks.py` (`GET`/`POST`/`DELETE /webhooks`), and mounted router in `main.py`.
+  - Verified: `184 passed in 49.31s`, `ruff check`, `ruff format --check` (117 files), `mypy src tests scripts/create_api_key.py` (86 files).
+
 ## In Progress
-- None (`T-21` closed; awaiting owner OK on `T-22` plan, `ADR-008` confirmation, and **`cryptography`** dependency approval before coding Webhook CRUD + SSRF + `Fernet`).
+- None (**Milestone `M5` complete** — 11 of 12 ADRs `Accepted`!; awaiting owner OK on `T-23` plan to start Milestone `M6`: Webhook `HMAC-SHA256` signing & replay verification helper).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -155,6 +162,7 @@
 - **`ADR-005` / `OQ-2` / `OQ-4`:** Dual-check preference evaluation (fan-out + pre-send); mandatory `security` cannot be opted out (`Accepted` 2026-12-21).
 - **`ADR-006`:** Non-blocking PostgreSQL `next_retry_at` retries with capped exponential backoff + full jitter + `Retry-After` + DB `DEAD_LETTER` + `notifications:dlq` stream (`Accepted` 2026-12-21).
 - **`ADR-007`:** Typed provider `Protocol`s, Mailpit SMTP, mock adapters, and passive failover (`Accepted` 2026-12-21).
+- **`ADR-008`:** Webhook `HMAC-SHA256` signing (`v1=<hex>`), `Fernet` encryption at rest, dual-time SSRF filtering, redirects disabled (`Accepted` 2026-12-21).
 - **`ADR-009` / `OQ-6`:** Immutable versioned templates in PostgreSQL, seed-only in MVP, rendered via Jinja2 `SandboxedEnvironment` + `StrictUndefined` + HTML autoescape (`Accepted` 2026-12-21).
 - **`ADR-010`:** Redis atomic Lua sliding-window rate limiter (`rl:provider:*`, `rl:webhook:*`), fail-closed & defer without burning `attempt_count` (`Accepted` 2026-12-21).
 - **`ADR-011` / `OQ-8`:** Hashed API keys (`SHA-256`) with single-tenant RBAC scopes (`producer`, `preferences`, `admin`).
@@ -165,15 +173,14 @@
 - **Test HTTP Client (`T-1`):** Use `httpx2` in `dev` deps instead of `httpx` to avoid `starlette 1.11.2` deprecation warning in `TestClient`.
 
 ## Pending Owner Confirmations (Before Later Tasks)
-- Remaining ADRs (`ADR-008`, `ADR-012`) are still `Proposed (Default)` — confirm before `T-22` and `T-28`.
-- Approve `cryptography` before `T-22` (for `Fernet` webhook secret encryption).
+- Only **`ADR-012`** (PostgreSQL-backed scheduler `FOR UPDATE SKIP LOCKED`) remains `Proposed (Default)` — confirm before `T-28`.
 
 ## Known Issues / Tech Debt
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-21-rate-limiter` into `main` (or branch `T-22` off it).
-2. Present **`T-22` plan** (Webhook CRUD + `Fernet` encryption + SSRF guard, **`ADR-008`** + **`cryptography`** approval gate) and wait for owner OK before coding.
+1. Optionally merge `feat/t-22-webhooks-crud` into `main` (or branch `T-23` off it).
+2. Present **`T-23` plan** (Milestone `M6`: `reliability/webhook_signing.py` `HMAC-SHA256` signing & replay verification) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

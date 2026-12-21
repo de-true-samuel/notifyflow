@@ -22,7 +22,7 @@ ADRs record **important technical decisions**, the **options considered**, the *
 | [ADR-005](ADR-005-preference-evaluation-timing.md) | User Preference Evaluation Timing (Fan-Out vs Pre-Send) | `Accepted` | `FR-6`, `OQ-2`, `OQ-4` |
 | [ADR-006](ADR-006-retry-backoff-and-dlq-design.md) | Retry Backoff, Jitter, `Retry-After` & DLQ Design | `Accepted` | `FR-14`, `FR-15` |
 | [ADR-007](ADR-007-provider-abstraction-and-mock-first.md) | Provider Protocols, Mailpit SMTP & Passive Failover | `Accepted` | `FR-12`, `FR-13` |
-| [ADR-008](ADR-008-webhook-signing-and-ssrf-protection.md) | Webhook `HMAC-SHA256` Signing, Encryption & SSRF Defense | `Proposed (Default)` | `FR-16`, `NFR-6` |
+| [ADR-008](ADR-008-webhook-signing-and-ssrf-protection.md) | Webhook `HMAC-SHA256` Signing, Encryption & SSRF Defense | `Accepted` | `FR-16`, `NFR-6` |
 | [ADR-009](ADR-009-template-versioning-and-rendering.md) | Immutable Versioned Templates & Sandboxed Jinja2 | `Accepted` | `FR-7`, `FR-8`, `OQ-6` |
 | [ADR-010](ADR-010-rate-limiting-strategy.md) | Redis Per-Provider & Per-Destination Rate Limiting | `Accepted` | `FR-17` |
 | [ADR-011](ADR-011-api-authentication-and-authorization.md) | Hashed API-Key Auth & RBAC Scopes (single-tenant) | `Accepted` | `FR-18`, `OQ-8` |

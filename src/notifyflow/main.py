@@ -13,6 +13,7 @@ from notifyflow.api.routes.health import router as health_router
 from notifyflow.api.routes.notifications import router as notifications_router
 from notifyflow.api.routes.preferences import router as preferences_router
 from notifyflow.api.routes.templates import router as templates_router
+from notifyflow.api.routes.webhooks import router as webhooks_router
 from notifyflow.core.config import Settings, get_settings
 from notifyflow.core.errors import register_exception_handlers
 from notifyflow.core.ids import generate_id
@@ -75,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(notifications_router)
     app.include_router(preferences_router)
     app.include_router(templates_router)
+    app.include_router(webhooks_router)
     return app
 
 
