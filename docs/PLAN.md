@@ -201,7 +201,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Real external email APIs, attachments.
 - **Verify:** `uv run pytest tests/integration/test_smtp_provider.py`
 
-#### T-17: Generic Delivery Worker (`email`, `sms`, `push`) & Compose Services
+- [x] **T-17: Generic Delivery Worker (`email`, `sms`, `push`) & Compose Services**
 - **Implements:** `FR-9`, `FR-11`, `FR-12`
 - **Depends on:** `T-13`, `T-14`, `T-15`, `T-16`
 - **Goal:** First full vertical slice! Event → Outbox → Event Processor → Email/SMS/Push Workers → Mailpit / mocks → `delivery_attempts` + `DELIVERED`.
@@ -396,9 +396,9 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `schemas/preferences.py`, `notifications/preferences.py`, `api/routes/preferences.py`, `events/processor.py` | `test_preferences.py`, `test_preferences_api.py`, `test_event_processor.py`, `test_webhook_rl_and_prefs.py` | 🔄 Fan-out done (`T-13`; pre-send check in `T-26`) |
 | `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py`, `api/routes/templates.py`, `events/processor.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py`, `test_event_processor.py` | ✅ Implemented (`T-11`, `T-13`) |
 | `FR-8` | Template CRUD API *(Could)* | `T-35` | `api/routes/templates.py` | `test_templates_api.py` | ⏳ Deferred |
-| `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py`, `events/processor.py` | `test_migrations.py`, `test_state_machine.py`, `test_event_processor.py` | 🔄 Fan-out done (`T-13`; worker transitions in `T-17`) |
+| `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py`, `events/processor.py`, `workers/delivery_worker.py` | `test_migrations.py`, `test_state_machine.py`, `test_event_processor.py`, `test_e2e_email_sms_push.py` | ✅ Implemented (`T-17`) |
 | `FR-10` | Notification GET / retry / cancel APIs | `T-18`, `T-32` | `api/routes/notifications.py`, `notifications/service.py` | `test_notifications_api.py` | ⏳ Pending |
-| `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/event_worker.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | 🔄 Base + event worker done (`T-14`) |
+| `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/event_worker.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_e2e_email_sms_push.py`, `test_worker_crash_xautoclaim.py` | 🔄 `email`/`sms`/`push` workers done (`T-17`; `webhook` in `T-25`) |
 | `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py` | 🔄 Email SMTP + mocks done (`T-16`; webhook in `T-24`) |
 | `FR-13` | Provider failover *(Should)* | `T-27`, `T-32` | `providers/failover.py` | `test_failover.py`, `test_provider_failover.py` | ⏳ Pending |
 | `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py` | `test_retry.py`, `test_retries_and_dlq.py` | ⏳ Pending |
@@ -414,7 +414,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `NFR-1` | `POST /events` p95 < 50 ms | `T-6`, `T-34` | `api/routes/events.py` | `scripts/loadtest/` | ⏳ Pending |
 | `NFR-2` | Outbox durability across Redis outage | `T-6`, `T-8`, `T-32` | `events/service.py`, `events/outbox.py` | `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | 🔄 Implemented (`T-8`; chaos suite in `T-32`) |
 | `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `workers/base.py`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | 🔄 Partial (`T-14` PEL/`XAUTOCLAIM` verified) |
-| `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_channel_isolation_dlq.py` | ⏳ Pending |
+| `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_e2e_email_sms_push.py`, `test_channel_isolation_dlq.py` | 🔄 Partial (`T-17`; chaos Scenario A in `T-32`) |
 | `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py`, `schemas/events.py` | `test_health_and_errors.py`, `test_event_schemas.py` | ✅ Implemented (`T-1`, `T-5`) |
 | `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `templates/renderer.py` | `test_security.py`, `test_auth.py`, `test_ssrf.py`, `test_template_renderer.py` | 🔄 Partial (`T-4`, `T-11` done) |
 | `NFR-7` | Horizontal scaling & benchmark | `T-17`, `T-25`, `T-34` | `docker-compose.yml`, `scripts/loadtest/` | `TESTING_AND_LOAD.md` table | ⏳ Pending |

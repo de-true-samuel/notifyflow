@@ -52,7 +52,8 @@ class Settings(BaseSettings):
         "allow_transactional"
     )
 
-    # Email / SMTP (T-16)
+    # Email / SMTP (T-16 / T-17)
+    email_provider_primary: Literal["smtp", "mock_email"] = "smtp"
     smtp_host: str = "localhost"
     smtp_port: int = 1025
     smtp_username: str = ""

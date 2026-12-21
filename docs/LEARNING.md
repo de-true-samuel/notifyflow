@@ -101,6 +101,11 @@
 - **Mistake:** `httpx2.AsyncClient.delete()` does not accept `json=` directly (unlike `httpx`); cleanup uses `client.request("DELETE", ..., json=...)`.
 - **Next time:** Remember `httpx2` signature differences when building `HttpWebhookProvider` or test helpers.
 
+### 2026-12-21 — T-17 Generic Delivery Worker & First E2E Vertical Slice
+- **Learned:** Splitting delivery into TX #1 (lock + re-check preferences + `SENDING`), external I/O outside any DB transaction, and TX #2 (`delivery_attempts` + final status) keeps slow SMTP/HTTP calls from holding PostgreSQL row locks.
+- **Mistake:** Minor line-wrap formatting in `test_e2e_email_sms_push.py` caught by `ruff format --check`.
+- **Next time:** Re-check the retry/DLQ transition seam when wiring `T-20` (`RETRYING` + `next_retry_at` + `notifications:dlq`).
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

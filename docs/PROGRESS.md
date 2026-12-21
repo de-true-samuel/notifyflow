@@ -112,8 +112,14 @@
   - Added SMTP settings (`core/config.py`) and `SmtpEmailProvider` (`providers/email.py` — MIME plain+HTML, `X-Notification-ID`/`X-Event-ID`/`Idempotency-Key` headers, error classification into `DeliveryResult`).
   - Verified: real SMTP delivery visible in live Mailpit HTTP API (`:8025`), unreachable port returns retryable `DeliveryResult`, `128 passed`, `ruff check`, `ruff format --check` (99 files), `mypy src tests scripts/create_api_key.py` (68 files).
 
+- **T-17 (Generic Delivery Worker & First E2E Vertical Slice — complete!):**
+  - Merged `feat/t-16-smtp-provider` into `main` (fast-forward) and pushed `origin/main` (`6bf5654`); branched `feat/t-17-delivery-worker`.
+  - No new dependencies added.
+  - Implemented `src/notifyflow/workers/delivery_worker.py` (TX #1 claim/pref-check/`SENDING` → render/send outside DB lock → TX #2 `delivery_attempts` + final status; non-retryable `TEMPLATE_RENDER_ERROR` → `DEAD_LETTER`), added `email_provider_primary` (`core/config.py`), and added `worker-email`, `worker-sms`, `worker-push` services to `docker-compose.yml`.
+  - Verified: full E2E `POST /events (order.created)` → outbox → `event_worker` → real Mailpit SMTP + `MockPushProvider` → `DELIVERED` + `delivery_attempts` (`130 passed in 37.31s`, `ruff check`, `ruff format --check` 101 files, `mypy` 70 files, `docker compose config --quiet`).
+
 ## In Progress
-- None (`T-16` closed; awaiting owner OK on `T-17` plan — **first full end-to-end vertical slice: Event → Outbox → Event Processor → Email/SMS/Push Workers → Mailpit / mocks → `DELIVERED`!**).
+- None (`T-17` closed; awaiting owner OK on `T-18` plan to finish Milestone `M4`: `GET /notifications/{id}`, `POST /retry`, `POST /cancel`).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -138,8 +144,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-16-smtp-provider` into `main` (or branch `T-17` off it).
-2. Present **`T-17` plan** (`workers/delivery_worker.py`, Compose channel worker services, E2E test delivering real email to Mailpit + push mock) and wait for owner OK before coding.
+1. Optionally merge `feat/t-17-delivery-worker` into `main` (or branch `T-18` off it).
+2. Present **`T-18` plan** (`GET /notifications/{id}`, `POST /notifications/{id}/retry`, `POST /notifications/{id}/cancel` — closes Milestone `M4`) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).
