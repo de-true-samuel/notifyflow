@@ -216,8 +216,14 @@
   - Added `otel_enabled`, `otel_service_name`, `otel_exporter_otlp_endpoint` (`core/config.py`), `src/notifyflow/observability/tracing.py` (`parse_traceparent`, `generate_traceparent`, `child_traceparent`, `inject_traceparent`, `trace_context` binding `trace_id`/`span_id` into `log_context`), wired HTTP middleware (`main.py`), `events/service.py`, `events/processor.py` (both webhook and rule outbox rows), and `workers/base.py` (extracts `traceparent` from stream fields & starts a child span).
   - Verified: `218 passed in 41.09s`, `ruff check .`, `ruff format --check .` (141 files), `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py` (110 files).
 
+- **T-32 (Failure & Chaos Test Suite — complete!):**
+  - Merged `feat/t-31-otel-tracing` into `main` (fast-forward) and pushed `origin/main` (`9cfc954`); branched `feat/t-32-failure-suite`.
+  - No new dependencies added; zero production code edits needed.
+  - Added 5 chaos/failure tests under `tests/failure/`: `test_channel_isolation_dlq.py` (Scenario A: email/SMS succeed while webhook `503`s → `RETRYING` → scheduler → `DEAD_LETTER` + DLQ → sink recovers `200` → admin replay → `DELIVERED`, attempts `[1, 2, 3]`), `test_duplicate_events.py` (Scenario B: 10× burst, `409` conflict, distinct identical), `test_redis_outage_and_recovery.py` (`202` on unreachable Redis + outbox failure tracking + recovery), `test_worker_crash_xautoclaim.py` (stuck `SENDING` PEL reclaim → `DELIVERED` + `XACK`), and `test_rate_limit_and_retry_after.py` (`429 Retry-After` cap, internal rate limit defer preserving `attempt_count == 0`, `302` metadata SSRF block).
+  - Verified: `tests/failure` (`5 passed in 19.56s`), `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
+
 ## In Progress
-- None (`T-31` closed, **Milestone `M7` complete**; awaiting owner OK on `T-32` plan for the M8 chaos & failure test suite).
+- None (`T-32` closed; awaiting owner OK on `T-33` plan — final M8 task: requirements audit, security/secret scan, demo script, and full MVP verification).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -244,8 +250,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Merge `feat/t-31-otel-tracing` into `main` (fast-forward) and branch `feat/t-32-failure-suite` off `main`.
-2. Present **`T-32` plan** (M8 failure & chaos test suite under `tests/failure/` — channel isolation/DLQ, duplicate/conflict/identical events, Redis outage recovery, worker crash `XAUTOCLAIM`, `429 Retry-After` + internal rate limits) and wait for owner OK before coding.
+1. Merge `feat/t-32-failure-suite` into `main` (fast-forward) and branch `feat/t-33-audit-demo` off `main`.
+2. Present **`T-33` plan** (fresh traceability audit, secret/git-history scan, runnable `scripts/demo.py` playbook, `README.md` update, full test/lint/typecheck pass) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

@@ -181,6 +181,11 @@
 - **Mistake:** Almost forgot to inject `traceparent` into `events/processor.py`'s downstream `notifications:*` outbox inserts (caught and wired both webhook and rule fan-out paths before committing).
 - **Next time:** Build the automated M8 chaos & failure proof suite under `tests/failure/` in `T-32`.
 
+### 2026-12-21 — T-32 Failure & Chaos Test Suite
+- **Learned:** Running all 5 chaos proofs (`tests/failure/`) passed with zero production code edits needed — proving the core reliability contracts (isolation, idempotency, outbox durability, `XAUTOCLAIM` recovery, `Retry-After` cap, SSRF redirect block) hold end-to-end against real PostgreSQL and Redis.
+- **Mistake:** `payment_completed` test fixture initially omitted `order_id`, hitting `StrictUndefined` template failure (`DEAD_LETTER`) before the mock email even fired.
+- **Next time:** Complete the final MVP audit, secret check, and demo script in `T-33`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

@@ -352,7 +352,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 
 ### M8: Signature Failure Proofs, Audit & Hardening
 
-#### T-32: Failure & Chaos Test Suite (Signature Scenarios A & B + Crash Recovery)
+- [x] **T-32: Failure & Chaos Test Suite (Signature Scenarios A & B + Crash Recovery)**
 - **Implements:** `FR-1`, `FR-2`, `FR-4`, `FR-10`, `FR-11`, `FR-13`, `FR-14`, `FR-15`, `FR-16`, `FR-17`, `NFR-2`, `NFR-3`, `NFR-4`
 - **Depends on:** `T-25`, `T-28`, `T-30`
 - **Goal:** Codify every scenario in `TESTING_AND_LOAD.md` §4 as automated tests.
@@ -389,9 +389,9 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | Req ID | Summary | Task(s) | Code (Target) | Tests (Target) | Status |
 |---|---|---|---|---|---|
 | `FR-1` | `POST /events` async `202` + validation | `T-3`, `T-5`, `T-6` | `db/models.py` (`events`), `schemas/events.py`, `api/routes/events.py`, `events/service.py` | `test_migrations.py`, `test_event_schemas.py`, `test_post_events.py` | ✅ Implemented (`T-6`) |
-| `FR-2` | Event-level idempotency & conflict | `T-5`, `T-6`, `T-32` | `reliability/idempotency.py`, `events/service.py` | `test_event_schemas.py`, `test_post_events.py`, `test_duplicate_events.py` | 🔄 Implemented (`T-6`; chaos suite in `T-32`) |
+| `FR-2` | Event-level idempotency & conflict | `T-5`, `T-6`, `T-32` | `reliability/idempotency.py`, `events/service.py` | `test_event_schemas.py`, `test_post_events.py`, `test_duplicate_events.py` | ✅ Implemented & chaos-verified (`T-32`) |
 | `FR-3` | `GET /events/{id}` inspection | `T-7` | `api/routes/events.py`, `events/service.py`, `schemas/events.py` | `test_get_event.py` | ✅ Implemented (`T-7`) |
-| `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/service.py`, `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | ✅ Implemented (`T-8`; chaos suite in `T-32`) |
+| `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/service.py`, `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | ✅ Implemented & chaos-verified (`T-32`) |
 | `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `config/rules/default.yaml`, `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | ✅ Implemented (`T-9`, `T-13`) |
 | `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `schemas/preferences.py`, `notifications/preferences.py`, `api/routes/preferences.py`, `events/processor.py`, `workers/delivery_worker.py` | `test_preferences.py`, `test_preferences_api.py`, `test_event_processor.py`, `test_webhook_rl_and_prefs.py` | ✅ Implemented (`T-26`) |
 | `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py`, `api/routes/templates.py`, `events/processor.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py`, `test_event_processor.py` | ✅ Implemented (`T-11`, `T-13`) |
@@ -402,7 +402,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py`, `test_webhook_provider.py` | ✅ Implemented (`T-24`) |
 | `FR-13` | Provider failover *(Should)* | `T-27`, `T-32` | `providers/failover.py`, `workers/delivery_worker.py` | `test_failover.py`, `test_provider_failover.py` | ✅ Implemented (`T-27`; chaos in `T-32`) |
 | `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py`, `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_retry.py`, `test_retries_and_dlq.py`, `test_scheduler.py` | ✅ Implemented (`T-28`; chaos in `T-32`) |
-| `FR-15` | Dead-letter queue & replay | `T-20`, `T-30`, `T-32` | `reliability/dlq.py`, `workers/delivery_worker.py`, `api/routes/admin.py` | `test_retries_and_dlq.py`, `test_channel_isolation_dlq.py` | 🔄 DLQ emit done (`T-20`; admin list in `T-30`) |
+| `FR-15` | Dead-letter queue & replay | `T-20`, `T-30a`, `T-32` | `reliability/dlq.py`, `workers/delivery_worker.py`, `api/routes/admin.py` | `test_retries_and_dlq.py`, `test_channel_isolation_dlq.py` | ✅ Implemented & chaos-verified (`T-32`) |
 | `FR-16` | Webhooks CRUD, HMAC, SSRF, encrypt | `T-22`, `T-23`, `T-24`, `T-25` | `db/models.py` (`webhook_endpoints`), `core/ssrf.py`, `core/security.py`, `api/routes/webhooks.py`, `reliability/webhook_signing.py`, `providers/webhook.py`, `workers/delivery_worker.py`, `scripts/webhook_sink.py` | `test_migrations.py`, `test_ssrf.py`, `test_webhooks_api.py`, `test_webhook_signing.py`, `test_webhook_provider.py`, `test_e2e_webhook.py` | ✅ Implemented (`T-25`) |
 | `FR-17` | Per-provider/destination rate limiting | `T-21`, `T-26`, `T-32` | `reliability/rate_limit.py`, `workers/delivery_worker.py` | `test_rate_limit.py`, `test_webhook_rl_and_prefs.py`, `test_rate_limit_and_retry_after.py` | ✅ Implemented (`T-26`; chaos in `T-32`) |
 | `FR-18` | API-key auth & RBAC scopes | `T-4` | `db/models.py` (`api_keys`), `core/security.py`, `api/deps.py`, `scripts/create_api_key.py` | `test_migrations.py`, `test_security.py`, `test_auth.py` | ✅ Implemented (`T-4`) |
@@ -412,9 +412,9 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-22` | Prometheus `/metrics` | `T-30a`, `T-30b` | `observability/metrics.py`, `main.py`, `events/service.py`, `docker/prometheus/prometheus.yml` | `test_admin_and_metrics.py`, `test_monitoring_config.py` | ✅ Implemented (`T-30a`, `T-30b`) |
 | `FR-23` | Grafana + OpenTelemetry *(Should)* | `T-30b`, `T-31` | `observability/tracing.py`, `docker/grafana/` | `test_monitoring_config.py`, `test_tracing.py` | ✅ Implemented (`T-30b`, `T-31`) |
 | `NFR-1` | `POST /events` p95 < 50 ms | `T-6`, `T-34` | `api/routes/events.py` | `scripts/loadtest/` | ⏳ Pending |
-| `NFR-2` | Outbox durability across Redis outage | `T-6`, `T-8`, `T-32` | `events/service.py`, `events/outbox.py` | `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | 🔄 Implemented (`T-8`; chaos suite in `T-32`) |
-| `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `workers/base.py`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | 🔄 Partial (`T-14` PEL/`XAUTOCLAIM` verified) |
-| `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_e2e_email_sms_push.py`, `test_channel_isolation_dlq.py` | 🔄 Partial (`T-17`; chaos Scenario A in `T-32`) |
+| `NFR-2` | Outbox durability across Redis outage | `T-6`, `T-8`, `T-32` | `events/service.py`, `events/outbox.py` | `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | ✅ Verified (`T-32`) |
+| `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `workers/base.py`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | ✅ Verified (`T-32`) |
+| `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_e2e_email_sms_push.py`, `test_channel_isolation_dlq.py` | ✅ Verified (`T-32`) |
 | `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py`, `schemas/events.py` | `test_health_and_errors.py`, `test_event_schemas.py` | ✅ Implemented (`T-1`, `T-5`) |
 | `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `reliability/webhook_signing.py`, `templates/renderer.py` | `test_security.py`, `test_auth.py`, `test_ssrf.py`, `test_webhooks_api.py`, `test_webhook_signing.py`, `test_template_renderer.py` | 🔄 Partial (`T-4`, `T-11`, `T-22`, `T-23` done) |
 | `NFR-7` | Horizontal scaling & benchmark | `T-17`, `T-25`, `T-34` | `docker-compose.yml`, `scripts/loadtest/` | `TESTING_AND_LOAD.md` table | ⏳ Pending |
