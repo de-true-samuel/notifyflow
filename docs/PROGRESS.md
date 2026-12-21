@@ -87,8 +87,14 @@
   - Added `src/notifyflow/notifications/state_machine.py` (`NotificationStatus`, `ALLOWED_TRANSITIONS`, `TERMINAL_STATES`, `CANCELLABLE_STATES`, `InvalidStateTransitionError`, `can_transition`, `transition_status`).
   - Verified: `112 passed` (exhaustive 64-pair matrix), `ruff check`, `ruff format --check` (87 files), `mypy src tests scripts/create_api_key.py` (56 files).
 
+- **T-13 (Event Processor & Fan-Out — complete, closes Milestone `M3`!):**
+  - Merged `feat/t-12-state-machine` into `main` (fast-forward) and pushed `origin/main` (`2930e02`); branched `feat/t-13-event-processor`.
+  - No new dependencies added.
+  - Implemented `src/notifyflow/events/processor.py` (`process_event` fanning events into pinned `notifications` + `outbox_events` atomically via `ON CONFLICT (idempotency_key) DO NOTHING`, preference suppression, missing recipient isolation, scheduled `PENDING` vs immediate `QUEUED`, webhook deferral to `T-24`).
+  - Verified: `116 passed in 32.08s`, `ruff check`, `ruff format --check` (89 files), `mypy src tests scripts/create_api_key.py` (58 files).
+
 ## In Progress
-- None (`T-12` closed; awaiting owner OK on `T-13` plan before coding the idempotent Event Processor & fan-out).
+- None (**Milestone `M3` complete**; awaiting owner OK on `T-14` plan before starting `M4` Redis Streams consumer base & first E2E delivery!).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -112,8 +118,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-12-state-machine` into `main` (or branch `T-13` off it).
-2. Present **`T-13` plan** (`events/processor.py` — idempotent fan-out, preference check, template pinning, scheduled `PENDING` vs immediate `QUEUED` + outbox rows) and wait for owner OK before coding.
+1. Optionally merge `feat/t-13-event-processor` into `main` (or branch `T-14` off it).
+2. Present **`T-14` plan** (Milestone `M4`: `workers/base.py` Redis Streams consumer with `XREADGROUP`/`XAUTOCLAIM`/graceful shutdown, `workers/event_worker.py`, `Dockerfile` `COPY config ./config`, Compose service) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

@@ -81,6 +81,11 @@
 - **Mistake:** `ruff` `SIM300` flagged `TERMINAL_STATES == expected_terminal` (constant on LHS).
 - **Next time:** Put expected local variables on the LHS when asserting equality against ALL_CAPS constants.
 
+### 2026-12-21 — T-13 Event Processor & Fan-Out (Idempotent)
+- **Learned:** Combining `ON CONFLICT (idempotency_key) DO NOTHING ... RETURNING id` with conditional `OutboxEvent` creation guarantees zero duplicate notifications AND zero duplicate stream outbox entries even when `events:ingest` replays.
+- **Mistake:** Remember `Dockerfile` still needs `COPY config ./config` when `worker-events` ships in `T-14`.
+- **Next time:** Keep recording `missing_recipient` as `CANCELLED` so a bad push token never blocks email delivery for the same event.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

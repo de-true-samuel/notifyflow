@@ -161,7 +161,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** DB persistence, HTTP routes.
 - **Verify:** `uv run pytest tests/unit/test_state_machine.py`
 
-#### T-13: Event Processor & Fan-Out (Idempotent)
+- [x] **T-13: Event Processor & Fan-Out (Idempotent)**
 - **Implements:** `FR-5`, `FR-6`, `FR-7`, `FR-9`
 - **Depends on:** `T-8`, `T-9`, `T-10`, `T-11`, `T-12`
 - **Goal:** Convert an ingested event into pinned notification rows (or `CANCELLED` if suppressed by preference, or `PENDING` if `scheduled_for > now`) + outbox rows atomically.
@@ -392,11 +392,11 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-2` | Event-level idempotency & conflict | `T-5`, `T-6`, `T-32` | `reliability/idempotency.py`, `events/service.py` | `test_event_schemas.py`, `test_post_events.py`, `test_duplicate_events.py` | 🔄 Implemented (`T-6`; chaos suite in `T-32`) |
 | `FR-3` | `GET /events/{id}` inspection | `T-7` | `api/routes/events.py`, `events/service.py`, `schemas/events.py` | `test_get_event.py` | ✅ Implemented (`T-7`) |
 | `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/service.py`, `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | ✅ Implemented (`T-8`; chaos suite in `T-32`) |
-| `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `config/rules/default.yaml`, `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | 🔄 Partial (`T-9` done; fan-out in `T-13`) |
-| `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `schemas/preferences.py`, `notifications/preferences.py`, `api/routes/preferences.py` | `test_preferences.py`, `test_preferences_api.py`, `test_webhook_rl_and_prefs.py` | 🔄 API done (`T-10`; worker hooks in `T-13`/`T-26`) |
-| `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py`, `api/routes/templates.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py` | 🔄 Templates done (`T-11`; pinning in `T-13`) |
+| `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `config/rules/default.yaml`, `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | ✅ Implemented (`T-9`, `T-13`) |
+| `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `schemas/preferences.py`, `notifications/preferences.py`, `api/routes/preferences.py`, `events/processor.py` | `test_preferences.py`, `test_preferences_api.py`, `test_event_processor.py`, `test_webhook_rl_and_prefs.py` | 🔄 Fan-out done (`T-13`; pre-send check in `T-26`) |
+| `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py`, `api/routes/templates.py`, `events/processor.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py`, `test_event_processor.py` | ✅ Implemented (`T-11`, `T-13`) |
 | `FR-8` | Template CRUD API *(Could)* | `T-35` | `api/routes/templates.py` | `test_templates_api.py` | ⏳ Deferred |
-| `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py` | `test_migrations.py`, `test_state_machine.py` | 🔄 State machine done (`T-12`; fan-out/workers next) |
+| `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py`, `events/processor.py` | `test_migrations.py`, `test_state_machine.py`, `test_event_processor.py` | 🔄 Fan-out done (`T-13`; worker transitions in `T-17`) |
 | `FR-10` | Notification GET / retry / cancel APIs | `T-18`, `T-32` | `api/routes/notifications.py`, `notifications/service.py` | `test_notifications_api.py` | ⏳ Pending |
 | `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | ⏳ Pending |
 | `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py` | ⏳ Pending |
