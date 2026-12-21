@@ -210,8 +210,14 @@
   - Added `docker/prometheus/prometheus.yml`, `docker/grafana/provisioning/datasources/prometheus.yml`, `docker/grafana/provisioning/dashboards/dashboards.yml`, `docker/grafana/dashboards/notifyflow.json` (5 panels per `FR-23`), and `prometheus` + `grafana` services under `profiles: ["monitoring"]` in `docker-compose.yml` (`grafana_data` volume).
   - Verified: `test_monitoring_config.py` (`2 passed`), `docker compose --profile monitoring config -q`, `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
 
+- **T-31 (`[SHOULD]` W3C `traceparent` Distributed Tracing — complete, closes Milestone `M7`!):**
+  - Merged `feat/t-30b-monitoring-compose` into `main` (fast-forward) and pushed `origin/main` (`6501c22`); branched `feat/t-31-otel-tracing`.
+  - No new dependencies added (zero-dependency stdlib W3C Trace Context propagation).
+  - Added `otel_enabled`, `otel_service_name`, `otel_exporter_otlp_endpoint` (`core/config.py`), `src/notifyflow/observability/tracing.py` (`parse_traceparent`, `generate_traceparent`, `child_traceparent`, `inject_traceparent`, `trace_context` binding `trace_id`/`span_id` into `log_context`), wired HTTP middleware (`main.py`), `events/service.py`, `events/processor.py` (both webhook and rule outbox rows), and `workers/base.py` (extracts `traceparent` from stream fields & starts a child span).
+  - Verified: `218 passed in 41.09s`, `ruff check .`, `ruff format --check .` (141 files), `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py` (110 files).
+
 ## In Progress
-- None (`T-30b` closed; awaiting owner OK on `T-31` plan — `[SHOULD]` OpenTelemetry distributed tracing, incl. whether to add `opentelemetry-*` deps or keep minimal W3C `traceparent` propagation).
+- None (`T-31` closed, **Milestone `M7` complete**; awaiting owner OK on `T-32` plan for the M8 chaos & failure test suite).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -238,8 +244,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Merge `feat/t-30b-monitoring-compose` into `main` (fast-forward) and branch `feat/t-31-otel-tracing` off `main`.
-2. Present **`T-31` plan** (`[SHOULD]` OpenTelemetry W3C `traceparent` propagation) and wait for owner OK (esp. on any `opentelemetry-*` deps) before coding.
+1. Merge `feat/t-31-otel-tracing` into `main` (fast-forward) and branch `feat/t-32-failure-suite` off `main`.
+2. Present **`T-32` plan** (M8 failure & chaos test suite under `tests/failure/` — channel isolation/DLQ, duplicate/conflict/identical events, Redis outage recovery, worker crash `XAUTOCLAIM`, `429 Retry-After` + internal rate limits) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

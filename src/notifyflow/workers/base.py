@@ -18,6 +18,11 @@ from redis.exceptions import ResponseError
 
 from notifyflow.core.clock import format_utc_iso, utc_now
 from notifyflow.observability.logging import log_context
+from notifyflow.observability.tracing import (
+    child_traceparent,
+    parse_traceparent,
+    trace_context,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -156,9 +161,14 @@ class StreamConsumer:
         return messages
 
     async def _process_message(self, message: StreamMessage) -> None:
-        with log_context(
-            event_id=message.fields.get("event_id"),
-            notification_id=message.fields.get("notification_id"),
+        raw_tp = message.fields.get("traceparent")
+        child_tp = child_traceparent(raw_tp) if parse_traceparent(raw_tp) is not None else None
+        with (
+            log_context(
+                event_id=message.fields.get("event_id"),
+                notification_id=message.fields.get("notification_id"),
+            ),
+            trace_context(child_tp),
         ):
             try:
                 await self._handler(message)

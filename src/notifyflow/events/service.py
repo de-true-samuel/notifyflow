@@ -16,6 +16,7 @@ from notifyflow.core.errors import ConflictError, NotFoundError
 from notifyflow.core.ids import generate_id
 from notifyflow.db.models import Event, Notification, OutboxEvent, Template
 from notifyflow.observability.metrics import EVENTS_RECEIVED_TOTAL
+from notifyflow.observability.tracing import inject_traceparent
 from notifyflow.reliability.idempotency import compute_event_payload_hash
 from notifyflow.schemas.events import (
     EventCreate,
@@ -74,16 +75,18 @@ async def ingest_event(session: AsyncSession, data: EventCreate) -> IngestResult
         inserted_id = (await session.execute(insert_stmt)).scalar_one_or_none()
 
         if inserted_id is not None:
+            outbox_payload: dict[str, str] = {
+                "event_id": data.event_id,
+                "enqueued_at": format_utc_iso(now),
+            }
+            inject_traceparent(outbox_payload)
             session.add(
                 OutboxEvent(
                     id=generate_id("out"),
                     stream_name=EVENTS_INGEST_STREAM,
                     message_type="event.ingested",
                     entity_id=data.event_id,
-                    payload={
-                        "event_id": data.event_id,
-                        "enqueued_at": format_utc_iso(now),
-                    },
+                    payload=outbox_payload,
                     created_at=now,
                     published_at=None,
                     attempts=0,

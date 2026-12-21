@@ -80,9 +80,12 @@ class Settings(BaseSettings):
     webhook_allowed_private_hosts: str = "localhost,127.0.0.1,webhook-sink"
     webhook_timeout_seconds: float = 10.0
 
-    # Observability (T-30)
+    # Observability (T-30 / T-31)
     prometheus_enabled: bool = True
     prometheus_metrics_path: str = "/metrics"
+    otel_enabled: bool = False
+    otel_service_name: str = "notifyflow"
+    otel_exporter_otlp_endpoint: str = "http://localhost:4317"
 
     # Health probes (T-2)
     health_check_timeout_seconds: float = 2.0

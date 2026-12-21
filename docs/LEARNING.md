@@ -176,6 +176,11 @@
 - **Mistake:** None — clean first-try green (`2 passed` + `docker compose --profile monitoring config -q`).
 - **Next time:** Confirm `opentelemetry-*` dependency preference (or lightweight W3C `traceparent` propagation) before starting `T-31`.
 
+### 2026-12-21 — T-31 W3C `traceparent` Distributed Tracing
+- **Learned:** Because `events/outbox.py::_to_stream_fields` copies every key in `OutboxEvent.payload`, injecting `traceparent` into outbox payloads propagates trace context through PostgreSQL and Redis Streams with zero schema migration and zero extra dependencies.
+- **Mistake:** Almost forgot to inject `traceparent` into `events/processor.py`'s downstream `notifications:*` outbox inserts (caught and wired both webhook and rule fan-out paths before committing).
+- **Next time:** Build the automated M8 chaos & failure proof suite under `tests/failure/` in `T-32`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

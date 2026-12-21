@@ -339,7 +339,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Alertmanager paging rules.
 - **Verify:** `uv run pytest tests/integration/test_admin_and_metrics.py`
 
-#### T-31: `[SHOULD]` OpenTelemetry Distributed Tracing
+- [x] **T-31: `[SHOULD]` OpenTelemetry / W3C `traceparent` Distributed Tracing**
 - **Implements:** `FR-23`
 - **Depends on:** `T-8`, `T-14`, `T-29`
 - **Goal:** Optional W3C `traceparent` propagation from `POST /events` → `outbox_events` → Redis Streams → channel worker → provider attempt.
@@ -410,7 +410,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-20` | Admin inspection APIs | `T-30a` | `api/routes/admin.py`, `notifications/admin.py`, `schemas/admin.py` | `test_admin_and_metrics.py` | ✅ Implemented (`T-30a`) |
 | `FR-21` | Structured JSON logging | `T-29` | `observability/logging.py`, `main.py`, `workers/*.py` | `test_logging.py` | ✅ Implemented (`T-29`) |
 | `FR-22` | Prometheus `/metrics` | `T-30a`, `T-30b` | `observability/metrics.py`, `main.py`, `events/service.py`, `docker/prometheus/prometheus.yml` | `test_admin_and_metrics.py`, `test_monitoring_config.py` | ✅ Implemented (`T-30a`, `T-30b`) |
-| `FR-23` | Grafana + OpenTelemetry *(Should)* | `T-30b`, `T-31` | `observability/tracing.py`, `docker/grafana/` | `test_monitoring_config.py`, `test_tracing.py` | 🔄 Grafana provisioned (`T-30b`; OTel in `T-31`) |
+| `FR-23` | Grafana + OpenTelemetry *(Should)* | `T-30b`, `T-31` | `observability/tracing.py`, `docker/grafana/` | `test_monitoring_config.py`, `test_tracing.py` | ✅ Implemented (`T-30b`, `T-31`) |
 | `NFR-1` | `POST /events` p95 < 50 ms | `T-6`, `T-34` | `api/routes/events.py` | `scripts/loadtest/` | ⏳ Pending |
 | `NFR-2` | Outbox durability across Redis outage | `T-6`, `T-8`, `T-32` | `events/service.py`, `events/outbox.py` | `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | 🔄 Implemented (`T-8`; chaos suite in `T-32`) |
 | `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `workers/base.py`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | 🔄 Partial (`T-14` PEL/`XAUTOCLAIM` verified) |

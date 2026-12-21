@@ -24,6 +24,7 @@ from notifyflow.db.redis import check_redis_health, create_redis_client
 from notifyflow.db.session import check_db_health, create_engine, create_session_factory
 from notifyflow.observability.logging import configure_logging, log_context
 from notifyflow.observability.metrics import render_metrics
+from notifyflow.observability.tracing import child_traceparent, trace_context
 
 http_logger = logging.getLogger("notifyflow.http")
 
@@ -75,7 +76,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         request_id = incoming if incoming else generate_id("req")
         request.state.request_id = request_id
         t0 = time.monotonic()
-        with log_context(request_id=request_id):
+        active_tp = (
+            child_traceparent(request.headers.get("traceparent"))
+            if resolved_settings.otel_enabled
+            else None
+        )
+        with log_context(request_id=request_id), trace_context(active_tp):
             response = await call_next(request)
             latency_ms = int((time.monotonic() - t0) * 1000)
             http_logger.info(
@@ -90,6 +96,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     "latency_ms": latency_ms,
                 },
             )
+        if active_tp is not None:
+            response.headers["traceparent"] = active_tp
         response.headers["X-Request-ID"] = request_id
         return response
 

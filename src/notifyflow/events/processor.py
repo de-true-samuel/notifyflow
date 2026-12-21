@@ -21,6 +21,7 @@ from notifyflow.db.models import Event, Notification, OutboxEvent, WebhookEndpoi
 from notifyflow.notifications.preferences import should_deliver_notification
 from notifyflow.notifications.rules import RuleEngine
 from notifyflow.notifications.state_machine import NotificationStatus
+from notifyflow.observability.tracing import inject_traceparent
 from notifyflow.reliability.idempotency import build_notification_idempotency_key
 from notifyflow.schemas.preferences import PreferencePolicy
 from notifyflow.templates.seed import resolve_template
@@ -168,16 +169,18 @@ async def process_event(
                     created += 1
                     if whk_status is NotificationStatus.QUEUED:
                         queued += 1
+                        whk_outbox_payload: dict[str, Any] = {
+                            "notification_id": whk_inserted_id,
+                            "enqueued_at": format_utc_iso(now),
+                        }
+                        inject_traceparent(whk_outbox_payload)
                         session.add(
                             OutboxEvent(
                                 id=generate_id("out"),
                                 stream_name="notifications:webhook",
                                 message_type="notification.queued",
                                 entity_id=whk_inserted_id,
-                                payload={
-                                    "notification_id": whk_inserted_id,
-                                    "enqueued_at": format_utc_iso(now),
-                                },
+                                payload=whk_outbox_payload,
                                 created_at=now,
                                 published_at=None,
                                 attempts=0,
@@ -272,16 +275,18 @@ async def process_event(
             created += 1
             if status is NotificationStatus.QUEUED:
                 queued += 1
+                outbox_payload: dict[str, Any] = {
+                    "notification_id": inserted_id,
+                    "enqueued_at": format_utc_iso(now),
+                }
+                inject_traceparent(outbox_payload)
                 session.add(
                     OutboxEvent(
                         id=generate_id("out"),
                         stream_name=f"notifications:{rule.channel}",
                         message_type="notification.queued",
                         entity_id=inserted_id,
-                        payload={
-                            "notification_id": inserted_id,
-                            "enqueued_at": format_utc_iso(now),
-                        },
+                        payload=outbox_payload,
                         created_at=now,
                         published_at=None,
                         attempts=0,
