@@ -18,7 +18,7 @@ ADRs record **important technical decisions**, the **options considered**, the *
 | [ADR-001](ADR-001-tech-stack-and-python-runtime.md) | Tech Stack & Python Runtime (`3.12` pinned) | `Accepted` | `OQ-1`, `NFR-10` |
 | [ADR-002](ADR-002-message-broker-redis-streams.md) | Message Broker: Redis Streams vs RabbitMQ vs Kafka | `Accepted` | `FR-11`, `NFR-4` |
 | [ADR-003](ADR-003-transactional-outbox-pattern.md) | Transactional Outbox Pattern (PostgreSQL → Relay → Redis) | `Accepted` | `FR-4`, `NFR-2` |
-| [ADR-004](ADR-004-delivery-guarantees-and-idempotency.md) | At-Least-Once Delivery & Multi-Layer Idempotency | `Proposed (Default)` | `FR-2`, `FR-14`, `NFR-3` |
+| [ADR-004](ADR-004-delivery-guarantees-and-idempotency.md) | At-Least-Once Delivery & Multi-Layer Idempotency | `Accepted` | `FR-2`, `FR-14`, `NFR-3` |
 | [ADR-005](ADR-005-preference-evaluation-timing.md) | User Preference Evaluation Timing (Fan-Out vs Pre-Send) | `Proposed (Default)` | `FR-6`, `OQ-2`, `OQ-4` |
 | [ADR-006](ADR-006-retry-backoff-and-dlq-design.md) | Retry Backoff, Jitter, `Retry-After` & DLQ Design | `Proposed (Default)` | `FR-14`, `FR-15` |
 | [ADR-007](ADR-007-provider-abstraction-and-mock-first.md) | Provider Protocols, Mailpit SMTP & Passive Failover | `Proposed (Default)` | `FR-12`, `FR-13` |

@@ -1,7 +1,7 @@
 # ADR-004: At-Least-Once Delivery & Multi-Layer Idempotency
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)`
+- **Status:** `Accepted` (2026-12-21)
 
 ## Context
 Network failures can occur *after* a provider/webhook accepts a message and *before* the worker receives the HTTP `200`/SMTP `OK` response (or before the worker commits `DELIVERED` and calls `XACK`). Therefore, **strict exactly-once external delivery cannot be guaranteed by a local database transaction alone**.

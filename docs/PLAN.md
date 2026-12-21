@@ -94,7 +94,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** DB writes, HTTP routes.
 - **Verify:** `uv run pytest tests/unit/test_event_schemas.py`
 
-#### T-6: `POST /events` with Idempotency & Atomic Outbox Write
+- [x] **T-6: `POST /events` with Idempotency & Atomic Outbox Write**
 - **Implements:** `FR-1`, `FR-2`, `FR-4`, `NFR-1`, `NFR-2`
 - **Depends on:** `T-3`, `T-4`, `T-5`, **confirm `OQ-5` / `ADR-003` / `ADR-004`**
 - **Goal:** Persist event + `outbox_events` row atomically; return `202 Accepted` immediately; handle duplicate/conflict/concurrent `event_id` safely.
@@ -388,10 +388,10 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 
 | Req ID | Summary | Task(s) | Code (Target) | Tests (Target) | Status |
 |---|---|---|---|---|---|
-| `FR-1` | `POST /events` async `202` + validation | `T-3`, `T-5`, `T-6` | `db/models.py` (`events`), `schemas/events.py`, `api/routes/events.py`, `events/service.py` | `test_migrations.py`, `test_event_schemas.py`, `test_post_events.py` | 🔄 Partial (`T-3`, `T-5` done) |
-| `FR-2` | Event-level idempotency & conflict | `T-5`, `T-6`, `T-32` | `reliability/idempotency.py`, `events/service.py` | `test_event_schemas.py`, `test_post_events.py`, `test_duplicate_events.py` | 🔄 Partial (`T-5` done) |
+| `FR-1` | `POST /events` async `202` + validation | `T-3`, `T-5`, `T-6` | `db/models.py` (`events`), `schemas/events.py`, `api/routes/events.py`, `events/service.py` | `test_migrations.py`, `test_event_schemas.py`, `test_post_events.py` | ✅ Implemented (`T-6`) |
+| `FR-2` | Event-level idempotency & conflict | `T-5`, `T-6`, `T-32` | `reliability/idempotency.py`, `events/service.py` | `test_event_schemas.py`, `test_post_events.py`, `test_duplicate_events.py` | 🔄 Implemented (`T-6`; chaos suite in `T-32`) |
 | `FR-3` | `GET /events/{id}` inspection | `T-7` | `api/routes/events.py` | `test_get_event.py` | ⏳ Pending |
-| `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | 🔄 Schema done (`T-3`) |
+| `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/service.py`, `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | 🔄 Outbox write done (`T-6`; relay in `T-8`) |
 | `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | ⏳ Pending |
 | `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `notifications/preferences.py`, `api/routes/preferences.py` | `test_preferences*.py`, `test_webhook_rl_and_prefs.py` | ⏳ Pending |
 | `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py` | 🔄 Schema done (`T-3`) |
@@ -412,7 +412,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-22` | Prometheus `/metrics` | `T-30` | `observability/metrics.py` | `test_admin_and_metrics.py` | ⏳ Pending |
 | `FR-23` | Grafana + OpenTelemetry *(Should)* | `T-30`, `T-31` | `observability/tracing.py`, `docker/grafana/` | `test_tracing.py` | ⏳ Pending |
 | `NFR-1` | `POST /events` p95 < 50 ms | `T-6`, `T-34` | `api/routes/events.py` | `scripts/loadtest/` | ⏳ Pending |
-| `NFR-2` | Outbox durability across Redis outage | `T-6`, `T-8`, `T-32` | `events/outbox.py` | `test_redis_outage_and_recovery.py` | ⏳ Pending |
+| `NFR-2` | Outbox durability across Redis outage | `T-6`, `T-8`, `T-32` | `events/service.py`, `events/outbox.py` | `test_post_events.py`, `test_redis_outage_and_recovery.py` | 🔄 Partial (`T-6` durable write verified) |
 | `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_worker_crash_xautoclaim.py` | ⏳ Pending |
 | `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_channel_isolation_dlq.py` | ⏳ Pending |
 | `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py`, `schemas/events.py` | `test_health_and_errors.py`, `test_event_schemas.py` | ✅ Implemented (`T-1`, `T-5`) |

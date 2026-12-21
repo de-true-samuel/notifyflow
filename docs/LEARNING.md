@@ -46,6 +46,11 @@
 - **Mistake:** Initial test file docstring exceeded the 100-char `ruff` line limit (caught and wrapped before verification).
 - **Next time:** Review `ADR-004` explicitly with the owner before locking idempotency/conflict HTTP behavior in `T-6`.
 
+### 2026-12-21 — T-6 POST /events with Idempotency & Atomic Outbox Write
+- **Learned:** PostgreSQL `INSERT ... ON CONFLICT DO NOTHING ... RETURNING id` serializes concurrent duplicate `event_id` writers at the PK index so the losing transaction always reads the winner's committed row cleanly — zero retries and zero orphaned outbox rows.
+- **Mistake:** Had to be intentional about keeping `api/routes/events.py` free of `sqlalchemy` imports by annotating the injected `session` parameter as `Any` and keeping all ORM logic in `events/service.py`.
+- **Next time:** Note that `test_post_events` uses `AsyncClient` against an unreachable Redis URL (no outbound Redis call exists on `POST /events` at all); in `T-32` we'll also test stopping the live Redis container end-to-end with the outbox relay (`T-8`).
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

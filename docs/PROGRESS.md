@@ -43,13 +43,20 @@
   - Implemented `src/notifyflow/schemas/events.py` (`EventCreate`, `EventAcceptedResponse`, `ensure_payload_size`) and `src/notifyflow/reliability/idempotency.py` (`compute_event_payload_hash`, `build_notification_idempotency_key`).
   - Verified: `67 passed in 23.68s`, `ruff check`, `ruff format --check`, `mypy src tests scripts/create_api_key.py` (30 files).
 
+- **T-6 (`POST /events` with Idempotency & Atomic Outbox Write — complete):**
+  - Merged `feat/t-5-event-schemas` into `main` (fast-forward) and pushed `origin/main` (`8fbe25a`); branched `feat/t-6-post-events`.
+  - Flipped **`ADR-004`** (At-Least-Once Delivery & Multi-Layer Idempotency) to `Accepted` in `ADR-004` and `docs/decisions/README.md`.
+  - Implemented `src/notifyflow/events/service.py` (`ingest_event` with race-safe `INSERT ... ON CONFLICT DO NOTHING`, atomic `outbox_events` insert, `hmac.compare_digest` payload hash conflict check), layer-pure `src/notifyflow/api/routes/events.py` (`POST /events`, `413` raw byte cap, `INVALID_TIMESTAMP` mapping, `202`/`200`/`409`), and mounted router in `src/notifyflow/main.py`.
+  - Verified: `72 passed in 25.93s` (incl. 10× concurrent identical `event_id` and unreachable Redis returning `202`), `ruff check`, `ruff format --check`, `mypy src tests scripts/create_api_key.py` (34 files).
+
 ## In Progress
-- None (`T-5` closed; awaiting owner OK on `T-6` plan & `ADR-004` confirmation before coding `POST /events`).
+- None (`T-6` closed; awaiting owner OK on `T-7` plan before coding `GET /events/{event_id}`).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
 - **`ADR-002`:** Redis Streams (`events:ingest`, per-channel streams, `notifications:dlq`).
 - **`ADR-003`:** Transactional Outbox (`outbox_events` + `FOR UPDATE SKIP LOCKED` relay).
+- **`ADR-004`:** At-Least-Once delivery semantics with 3-layer idempotency (`Accepted` 2026-12-21).
 - **`ADR-011` / `OQ-8`:** Hashed API keys (`SHA-256`) with single-tenant RBAC scopes (`producer`, `preferences`, `admin`).
 - **`OQ-2`–`OQ-7`, `OQ-9`:** Accepted proposed defaults in `docs/SPEC.md` §8 (no `recipients` table in `T-3`).
 - **ID Generation (`T-1`):** Stdlib Crockford Base32 monotonic ULID (no `python-ulid`).
@@ -58,15 +65,15 @@
 - **Test HTTP Client (`T-1`):** Use `httpx2` in `dev` deps instead of `httpx` to avoid `starlette 1.11.2` deprecation warning in `TestClient`.
 
 ## Pending Owner Confirmations (Before Later Tasks)
-- Remaining ADRs (`ADR-004`–`ADR-010`, `ADR-012`) are still `Proposed (Default)` — confirm before the task that locks each one in (`T-6`, `T-10`, `T-11`, `T-14`, `T-15`, `T-19`, `T-21`, `T-22`, `T-28`).
+- Remaining ADRs (`ADR-005`–`ADR-010`, `ADR-012`) are still `Proposed (Default)` — confirm before the task that locks each one in (`T-10`, `T-11`, `T-15`, `T-19`, `T-21`, `T-22`, `T-28`).
 - Approve `aiosmtplib` before `T-16` and `cryptography` before `T-22`.
 
 ## Known Issues / Tech Debt
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-5-event-schemas` into `main` (or branch `T-6` off it).
-2. Present **`T-6` plan** (`POST /events` + atomic outbox write, idempotency/conflict handling, `ADR-004` confirmation) and wait for owner OK before coding.
+1. Optionally merge `feat/t-6-post-events` into `main` (or branch `T-7` off it).
+2. Present **`T-7` plan** (`GET /events/{event_id}` inspection endpoint) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

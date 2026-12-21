@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 
 from notifyflow import __version__
+from notifyflow.api.routes.events import router as events_router
 from notifyflow.api.routes.health import router as health_router
 from notifyflow.core.config import Settings, get_settings
 from notifyflow.core.errors import register_exception_handlers
@@ -67,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(health_router)
+    app.include_router(events_router)
     return app
 
 
