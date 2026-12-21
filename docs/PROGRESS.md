@@ -31,8 +31,14 @@
   - Configured `--import-mode=importlib` in `pyproject.toml` so `uv run pytest` collects identically named test files across `tests/unit/` and `tests/integration/`.
   - Verified: `alembic upgrade head -> downgrade base -> upgrade head`, `alembic check` (`No new upgrade operations detected.`), `uv run pytest` (`24 passed`), `ruff check`, `ruff format --check`, `mypy src tests` (21 files).
 
+- **T-4 (API-Key Authentication & Scoped Authorization — complete, closes Milestone `M1`!):**
+  - Merged `feat/t-3-initial-schema` into `main` (fast-forward) and pushed `origin/main` (`4a6aadf`); branched `feat/t-4-api-key-auth`.
+  - No new dependencies added (stdlib `hashlib`, `hmac`, `secrets`).
+  - Implemented `src/notifyflow/core/security.py` (`nf_live_` key generation, SHA-256 hashing, `hmac.compare_digest`, header extraction preferring `X-API-Key` over Bearer, scope validation with `admin` override, `authenticate_api_key`, `create_api_key_record`), `src/notifyflow/api/deps.py` (`get_db_session`, `get_authenticated_key`, `require_scopes`), and `scripts/create_api_key.py`.
+  - Wrote failing tests first (TDD) in `tests/unit/test_security.py` and `tests/integration/test_auth.py`, then implemented to green: `42 passed`, `ruff check`, `ruff format --check`, `mypy src tests scripts/create_api_key.py` (26 files).
+
 ## In Progress
-- None (`T-3` closed; awaiting owner OK on `T-4` plan before coding).
+- None (**Milestone `M1` complete**; awaiting owner OK on `T-5` plan before starting `M2`).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -53,8 +59,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-3-initial-schema` into `main` (or branch `T-4` off it).
-2. Present `T-4` plan (API-key auth `core/security.py`, `api/deps.py`, `scripts/create_api_key.py`, scope checks, tests) and wait for owner OK before coding `T-4`.
+1. Optionally merge `feat/t-4-api-key-auth` into `main` (or branch `T-5` off it).
+2. Present **`T-5` plan** (`schemas/events.py`, `reliability/idempotency.py`, `tests/unit/test_event_schemas.py` — Milestone `M2`) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

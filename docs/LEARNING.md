@@ -36,6 +36,11 @@
 - **Mistake:** Running `tests/unit` and `tests/integration` separately in `T-2` hid a pytest import-file mismatch for duplicate `test_ready.py` filenames until `uv run pytest` ran across both (fixed with `--import-mode=importlib`).
 - **Next time:** Always run bare `uv run pytest` (not only subdirectory subsets) so cross-directory collection bugs surface immediately.
 
+### 2026-12-21 — T-4 API-Key Authentication & Scoped Authorization
+- **Learned:** Returning a frozen `AuthenticatedKey` DTO (with only `id`, `name`, `key_prefix`, `scopes`) prevents raw keys or hashes from ever leaking into route logs or error traces; checking `X-API-Key` and `Bearer` headers with `hmac.compare_digest` gives clean constant-time verification with zero extra dependencies.
+- **Mistake:** Forgot to annotate `_build_protected_app()` return type in the initial test draft (caught and fixed before running `mypy`).
+- **Next time:** Always run `mypy` across `scripts/` too when adding CLI utilities, and keep `M1` cleanly merged before opening `M2`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

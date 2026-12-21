@@ -72,7 +72,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Seed data, API routes.
 - **Verify:** `uv run alembic upgrade head && uv run alembic downgrade base && uv run alembic upgrade head`
 
-#### T-4: API-Key Authentication & Scoped Authorization
+- [x] **T-4: API-Key Authentication & Scoped Authorization**
 - **Implements:** `FR-18`, `NFR-6`
 - **Depends on:** `T-3`, **confirm `OQ-8` / `ADR-011`**
 - **Goal:** Hashed API keys (`SHA-256`), constant-time compare, FastAPI scope dependencies (`producer`, `preferences`, `admin`), dev bootstrap helper.
@@ -405,7 +405,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-15` | Dead-letter queue & replay | `T-20`, `T-30`, `T-32` | `reliability/dlq.py`, `api/routes/admin.py` | `test_channel_isolation_dlq.py` | ⏳ Pending |
 | `FR-16` | Webhooks CRUD, HMAC, SSRF, encrypt | `T-22`, `T-23`, `T-24`, `T-25` | `db/models.py` (`webhook_endpoints`), `core/ssrf.py`, `reliability/webhook_signing.py`, `providers/webhook.py` | `test_migrations.py`, `test_ssrf.py`, `test_webhook_signing.py`, `test_e2e_webhook.py` | 🔄 Schema done (`T-3`) |
 | `FR-17` | Per-provider/destination rate limiting | `T-21`, `T-26`, `T-32` | `reliability/rate_limit.py` | `test_rate_limit.py`, `test_rate_limit_and_retry_after.py` | ⏳ Pending |
-| `FR-18` | API-key auth & RBAC scopes | `T-4` | `db/models.py` (`api_keys`), `core/security.py`, `api/deps.py` | `test_migrations.py`, `test_security.py`, `test_auth.py` | 🔄 Schema done (`T-3`) |
+| `FR-18` | API-key auth & RBAC scopes | `T-4` | `db/models.py` (`api_keys`), `core/security.py`, `api/deps.py`, `scripts/create_api_key.py` | `test_migrations.py`, `test_security.py`, `test_auth.py` | ✅ Implemented (`T-4`) |
 | `FR-19` | Scheduled notifications *(Should)* | `T-28` | `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_scheduler.py` | ⏳ Pending |
 | `FR-20` | Admin inspection APIs | `T-30` | `api/routes/admin.py` | `test_admin_and_metrics.py` | ⏳ Pending |
 | `FR-21` | Structured JSON logging | `T-29` | `observability/logging.py` | `test_logging.py` | ⏳ Pending |
@@ -416,7 +416,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_worker_crash_xautoclaim.py` | ⏳ Pending |
 | `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_channel_isolation_dlq.py` | ⏳ Pending |
 | `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py` | `test_health_and_errors.py`, `test_event_schemas.py` | 🔄 Partial (`T-1` done) |
-| `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `templates/renderer.py` | `test_security.py`, `test_ssrf.py`, `test_template_renderer.py` | ⏳ Pending |
+| `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `templates/renderer.py` | `test_security.py`, `test_auth.py`, `test_ssrf.py`, `test_template_renderer.py` | 🔄 Partial (`T-4` done) |
 | `NFR-7` | Horizontal scaling & benchmark | `T-17`, `T-25`, `T-34` | `docker-compose.yml`, `scripts/loadtest/` | `TESTING_AND_LOAD.md` table | ⏳ Pending |
 | `NFR-8` | Fast unit / real integration suites | `T-1`, `T-2`, `T-32` | `tests/` | `tests/unit/`, `tests/integration/test_ready.py` | 🔄 Partial (`T-1`, `T-2` done) |
 | `NFR-9` | Single-command Docker Compose | `T-2`, `T-17`, `T-25`, `T-30` | `docker-compose.yml`, `Dockerfile` | `test_ready.py`, manual Compose + `curl.exe` smoke check | 🔄 Partial (`T-2` stack healthy) |
