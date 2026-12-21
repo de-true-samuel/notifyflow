@@ -361,7 +361,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Load tests (`T-34`).
 - **Verify:** `uv run pytest tests/failure`
 
-#### T-33: Requirements Audit, Security Pass & Demo Script
+- [x] **T-33: Requirements Audit, Security Pass & Demo Script**
 - **Implements:** `NFR-6`, `NFR-10`
 - **Depends on:** `T-32`
 - **Goal:** Fresh-session audit against `SPEC.md`, secret/dependency check, verify every `FR`/`NFR` traces to code + test, add runnable demo script (`scripts/demo.py` or `curl` playbook).
@@ -416,8 +416,8 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `NFR-3` | Honest at-least-once + idempotency | `T-14`, `T-32` | `ADR-004`, `workers/base.py`, `RELIABILITY_AND_FAILURE_MODES.md` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | ✅ Verified (`T-32`) |
 | `NFR-4` | Channel fault isolation | `T-17`, `T-32` | `workers/delivery_worker.py` | `test_e2e_email_sms_push.py`, `test_channel_isolation_dlq.py` | ✅ Verified (`T-32`) |
 | `NFR-5` | UTC ISO-8601 timestamps everywhere | `T-1`, `T-5` | `core/clock.py`, `schemas/events.py` | `test_health_and_errors.py`, `test_event_schemas.py` | ✅ Implemented (`T-1`, `T-5`) |
-| `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `reliability/webhook_signing.py`, `templates/renderer.py` | `test_security.py`, `test_auth.py`, `test_ssrf.py`, `test_webhooks_api.py`, `test_webhook_signing.py`, `test_template_renderer.py` | 🔄 Partial (`T-4`, `T-11`, `T-22`, `T-23` done) |
+| `NFR-6` | Security posture (keys, SSRF, SSTI) | `T-4`, `T-11`, `T-22`, `T-23`, `T-33` | `core/security.py`, `core/ssrf.py`, `reliability/webhook_signing.py`, `templates/renderer.py`, `observability/logging.py` | `test_security.py`, `test_auth.py`, `test_ssrf.py`, `test_webhooks_api.py`, `test_webhook_signing.py`, `test_template_renderer.py`, `test_logging.py` | ✅ Audited (`T-33`) |
 | `NFR-7` | Horizontal scaling & benchmark | `T-17`, `T-25`, `T-34` | `docker-compose.yml`, `scripts/loadtest/` | `TESTING_AND_LOAD.md` table | ⏳ Pending |
-| `NFR-8` | Fast unit / real integration suites | `T-1`, `T-2`, `T-32` | `tests/` | `tests/unit/`, `tests/integration/test_ready.py` | 🔄 Partial (`T-1`, `T-2` done) |
-| `NFR-9` | Single-command Docker Compose | `T-2`, `T-17`, `T-25`, `T-30` | `docker-compose.yml`, `Dockerfile` | `test_ready.py`, manual Compose + `curl.exe` smoke check | 🔄 Partial (`T-2` stack healthy) |
-| `NFR-10` | `ruff` + `mypy` + `pytest` CI | `T-1`, `T-33` | `.github/workflows/ci.yml`, `pyproject.toml` | `tests/unit/test_health_and_errors.py`, GitHub Actions CI | 🔄 Implemented (`T-1` done; CI run pending push) |
+| `NFR-8` | Fast unit / real integration suites | `T-1`, `T-2`, `T-32`, `T-33` | `tests/` | `tests/unit/`, `tests/integration/`, `tests/failure/` | ✅ Verified (`T-33`: `223 passed`) |
+| `NFR-9` | Single-command Docker Compose | `T-2`, `T-17`, `T-25`, `T-30b`, `T-33` | `docker-compose.yml`, `Dockerfile` | `test_ready.py`, `test_monitoring_config.py`, `docker compose config -q` | ✅ Config validated (`T-33`) |
+| `NFR-10` | `ruff` + `mypy` + `pytest` CI | `T-1`, `T-33` | `.github/workflows/ci.yml`, `pyproject.toml` | `223 passed`, `ruff`, `mypy` | ✅ Local green (`T-33`; GitHub Actions uninspected) |

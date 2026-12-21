@@ -222,8 +222,15 @@
   - Added 5 chaos/failure tests under `tests/failure/`: `test_channel_isolation_dlq.py` (Scenario A: email/SMS succeed while webhook `503`s → `RETRYING` → scheduler → `DEAD_LETTER` + DLQ → sink recovers `200` → admin replay → `DELIVERED`, attempts `[1, 2, 3]`), `test_duplicate_events.py` (Scenario B: 10× burst, `409` conflict, distinct identical), `test_redis_outage_and_recovery.py` (`202` on unreachable Redis + outbox failure tracking + recovery), `test_worker_crash_xautoclaim.py` (stuck `SENDING` PEL reclaim → `DELIVERED` + `XACK`), and `test_rate_limit_and_retry_after.py` (`429 Retry-After` cap, internal rate limit defer preserving `attempt_count == 0`, `302` metadata SSRF block).
   - Verified: `tests/failure` (`5 passed in 19.56s`), `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
 
+- **T-33 (Requirements Audit, Security Pass & Demo Script — complete, closes Milestone `M8` & MVP!):**
+  - Merged `feat/t-32-failure-suite` into `main` (fast-forward) and pushed `origin/main` (`6f20b36`); branched `feat/t-33-audit-demo`.
+  - No new dependencies added.
+  - Security & layer-purity audit: `.env` not tracked (`git ls-files .env` empty), zero live secrets in tracked files or git history (only fake `"gAAAAAB..."` literal in `tests/unit/test_logging.py`), zero `sqlalchemy`/`redis`/`asyncpg` imports across all `src/notifyflow/api/routes/*.py`.
+  - Added runnable HTTP demo script `scripts/demo.py` (`httpx2`) and updated `README.md` with MVP status, architecture summary, Compose profiles, and verification commands.
+  - Verified: **`223 passed in 47.44s`** (full unit + integration + failure suite, 0 warnings), `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py scripts/demo.py`, `docker compose --profile dev --profile monitoring config -q`.
+
 ## In Progress
-- None (`T-32` closed; awaiting owner OK on `T-33` plan — final M8 task: requirements audit, security/secret scan, demo script, and full MVP verification).
+- None — **MVP (`T-1`–`T-33`, Milestones `M0`–`M8`, all `12/12` ADRs) is COMPLETE!** Optional `M9` (`T-34`–`T-38`) awaits explicit owner request.
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -250,8 +257,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Merge `feat/t-32-failure-suite` into `main` (fast-forward) and branch `feat/t-33-audit-demo` off `main`.
-2. Present **`T-33` plan** (fresh traceability audit, secret/git-history scan, runnable `scripts/demo.py` playbook, `README.md` update, full test/lint/typecheck pass) and wait for owner OK before coding.
+1. Optionally merge `feat/t-33-audit-demo` into `main` (fast-forward) and rebuild/smoke-test the live Docker stack (`docker compose up --build -d`).
+2. Optional `M9` stretch tasks (`T-34` load benchmark, `T-35` template CRUD, `T-36` webhook secret rotation, `T-37` sandbox external adapter, `T-38` lightweight admin HTML view) — only on explicit owner request.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

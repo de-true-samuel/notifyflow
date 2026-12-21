@@ -186,6 +186,11 @@
 - **Mistake:** `payment_completed` test fixture initially omitted `order_id`, hitting `StrictUndefined` template failure (`DEAD_LETTER`) before the mock email even fired.
 - **Next time:** Complete the final MVP audit, secret check, and demo script in `T-33`.
 
+### 2026-12-21 — T-33 Final MVP Audit, Security Pass & Demo Script
+- **Learned:** Running AST layer-purity checks, full git-history secret scans, and `223` automated unit/integration/failure tests together catches any drift before closing an MVP cleanly.
+- **Mistake:** One print string in `scripts/demo.py` hit 101 characters (`E501`).
+- **Next time:** When rebuilding the live Compose stack, remember `docker compose up --build -d` updates `notifyflow-api-1` and launches all new workers (`worker-outbox`, `worker-events`, `worker-scheduler`, `worker-email`, `worker-sms`, `worker-push`, `worker-webhook`).
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**
