@@ -14,6 +14,7 @@ import asyncio
 import contextlib
 import logging
 import os
+import random
 import socket
 import time
 from dataclasses import dataclass
@@ -40,6 +41,11 @@ from notifyflow.providers.email import MockEmailProvider, SmtpEmailProvider
 from notifyflow.providers.push import MockPushProvider
 from notifyflow.providers.sms import MockSmsProvider
 from notifyflow.reliability.dlq import DLQ_STREAM, push_to_dlq
+from notifyflow.reliability.rate_limit import (
+    RedisRateLimiter,
+    provider_rate_limit_key,
+    webhook_rate_limit_key,
+)
 from notifyflow.reliability.retry import classify_delivery_outcome, compute_retry_delay
 from notifyflow.schemas.preferences import PreferencePolicy
 from notifyflow.templates.renderer import TemplateRenderError, render_notification_template
@@ -73,6 +79,9 @@ async def process_delivery(
     provider: ChannelProvider,
     preference_policy: PreferencePolicy,
     redis_client: Redis | None = None,
+    rate_limiter: RedisRateLimiter | None = None,
+    provider_rate_limit_per_min: int | None = None,
+    webhook_rate_limit_per_min: int | None = None,
     dlq_stream: str = DLQ_STREAM,
     stream_maxlen: int = 100_000,
     retry_base_delay: float = 2.0,
@@ -139,6 +148,7 @@ async def process_delivery(
         event_id = notification.event_id
         channel = notification.channel
         recipient = notification.recipient
+        webhook_endpoint_id = notification.webhook_endpoint_id
         event_payload = dict(event.payload) if event is not None else {}
         template_subject = template.subject if template is not None else None
         template_body = template.body if template is not None else None
@@ -182,6 +192,23 @@ async def process_delivery(
             dlq_stream=dlq_stream,
             stream_maxlen=stream_maxlen,
         )
+
+    # --- Atomic rate limit check (do NOT burn attempt_count if throttled) ---
+    if rate_limiter is not None:
+        checks: list[tuple[str, int]] = []
+        if provider_rate_limit_per_min is not None:
+            checks.append((provider_rate_limit_key(provider.name), provider_rate_limit_per_min))
+        if webhook_endpoint_id is not None and webhook_rate_limit_per_min is not None:
+            checks.append((webhook_rate_limit_key(webhook_endpoint_id), webhook_rate_limit_per_min))
+        for rl_key, limit in checks:
+            decision = await rate_limiter.check(rl_key, limit=limit, window_seconds=60.0)
+            if not decision.allowed:
+                jitter = random.uniform(0.0, 1.0)
+                return await _defer_for_rate_limit(
+                    session_factory,
+                    notification_id=notification_id,
+                    delay_seconds=decision.retry_after_seconds + jitter,
+                )
 
     # --- Call external provider outside DB lock ---
     request = DeliveryRequest(
@@ -300,6 +327,32 @@ async def process_delivery(
     )
 
 
+async def _defer_for_rate_limit(
+    session_factory: async_sessionmaker[AsyncSession],
+    *,
+    notification_id: str,
+    delay_seconds: float,
+) -> DeliveryOutcome:
+    """Reschedule a rate-limited notification without incrementing ``attempt_count``."""
+    now = utc_now()
+    async with session_factory() as session, session.begin():
+        row = await session.get(Notification, notification_id, with_for_update=True)
+        if row is None:
+            return DeliveryOutcome(notification_id=notification_id, outcome="skipped")
+
+        target = transition_status(
+            row.status,
+            NotificationStatus.RETRYING,
+            notification_id=notification_id,
+        )
+        row.status = target.value
+        row.status_reason = "rate_limited_internal"
+        row.next_retry_at = now + timedelta(seconds=delay_seconds)
+        row.updated_at = now
+
+    return DeliveryOutcome(notification_id=notification_id, outcome="retrying")
+
+
 async def _record_template_failure(
     session_factory: async_sessionmaker[AsyncSession],
     *,
@@ -406,6 +459,8 @@ async def run_delivery_worker(channel: SupportedWorkerChannel) -> None:
     session_factory = create_session_factory(engine)
     redis_client = create_redis_client(settings)
     provider = build_default_provider(channel, settings)
+    rate_limiter = RedisRateLimiter(redis_client)
+    provider_rl = settings.email_rate_limit_per_min if channel == "email" else None
 
     stream = f"notifications:{channel}"
     group = f"{channel}-workers"
@@ -431,6 +486,8 @@ async def run_delivery_worker(channel: SupportedWorkerChannel) -> None:
                 provider=provider,
                 preference_policy=settings.default_preference_missing_policy,
                 redis_client=redis_client,
+                rate_limiter=rate_limiter,
+                provider_rate_limit_per_min=provider_rl,
                 stream_maxlen=settings.redis_stream_maxlen,
                 retry_base_delay=settings.retry_base_delay_seconds,
                 retry_max_delay=settings.retry_max_delay_seconds,

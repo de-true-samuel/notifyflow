@@ -137,8 +137,15 @@
   - Added `src/notifyflow/reliability/dlq.py` (`DLQ_STREAM`, best-effort post-TX `push_to_dlq`) and wired non-blocking `RETRYING` + `next_retry_at`, `Retry-After`, `DEAD_LETTER` + DLQ emission (incl. template failures), and `SENDING` reclaim recovery into `workers/delivery_worker.py`.
   - Verified: `164 passed` (incl. `429 Retry-After`, exhausted retries, permanent `400`, template error DLQ, and `SENDING` reclaim), `ruff check`, `ruff format --check` (109 files), `mypy src tests scripts/create_api_key.py` (78 files).
 
+- **T-21 (Redis Atomic Lua Rate Limiter — complete):**
+  - Merged `feat/t-20-retries-dlq` into `main` (fast-forward) and pushed `origin/main` (`237f740`); branched `feat/t-21-rate-limiter`.
+  - Flipped **`ADR-010`** (Redis atomic Lua sliding-window limiter, fail-closed + defer without burning `attempt_count`) to `Accepted`.
+  - No new dependencies added.
+  - Added rate-limit settings (`core/config.py`), `src/notifyflow/reliability/rate_limit.py` (uses Redis `TIME` inside Lua), and wired provider + webhook destination checks into `workers/delivery_worker.py` (`_defer_for_rate_limit`).
+  - Verified: `168 passed in 44.13s` (incl. 20-coroutine atomic burst allowing exactly 5, window expiry, Redis-down fail-closed warning, and deferred worker preserving `attempt_count == 0`), `ruff check`, `ruff format --check` (111 files), `mypy src tests scripts/create_api_key.py` (80 files).
+
 ## In Progress
-- None (`T-20` closed; awaiting owner OK on `T-21` plan & `ADR-010` confirmation before coding the Redis atomic Lua rate limiter).
+- None (`T-21` closed; awaiting owner OK on `T-22` plan, `ADR-008` confirmation, and **`cryptography`** dependency approval before coding Webhook CRUD + SSRF + `Fernet`).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -149,6 +156,7 @@
 - **`ADR-006`:** Non-blocking PostgreSQL `next_retry_at` retries with capped exponential backoff + full jitter + `Retry-After` + DB `DEAD_LETTER` + `notifications:dlq` stream (`Accepted` 2026-12-21).
 - **`ADR-007`:** Typed provider `Protocol`s, Mailpit SMTP, mock adapters, and passive failover (`Accepted` 2026-12-21).
 - **`ADR-009` / `OQ-6`:** Immutable versioned templates in PostgreSQL, seed-only in MVP, rendered via Jinja2 `SandboxedEnvironment` + `StrictUndefined` + HTML autoescape (`Accepted` 2026-12-21).
+- **`ADR-010`:** Redis atomic Lua sliding-window rate limiter (`rl:provider:*`, `rl:webhook:*`), fail-closed & defer without burning `attempt_count` (`Accepted` 2026-12-21).
 - **`ADR-011` / `OQ-8`:** Hashed API keys (`SHA-256`) with single-tenant RBAC scopes (`producer`, `preferences`, `admin`).
 - **`OQ-2`–`OQ-7`, `OQ-9`:** Accepted proposed defaults in `docs/SPEC.md` §8 (no `recipients` table in `T-3`).
 - **ID Generation (`T-1`):** Stdlib Crockford Base32 monotonic ULID (no `python-ulid`).
@@ -157,15 +165,15 @@
 - **Test HTTP Client (`T-1`):** Use `httpx2` in `dev` deps instead of `httpx` to avoid `starlette 1.11.2` deprecation warning in `TestClient`.
 
 ## Pending Owner Confirmations (Before Later Tasks)
-- Remaining ADRs (`ADR-008`, `ADR-010`, `ADR-012`) are still `Proposed (Default)` — confirm before the task that locks each one in (`T-21`, `T-22`, `T-28`).
-- Approve `aiosmtplib` before `T-16` and `cryptography` before `T-22`.
+- Remaining ADRs (`ADR-008`, `ADR-012`) are still `Proposed (Default)` — confirm before `T-22` and `T-28`.
+- Approve `cryptography` before `T-22` (for `Fernet` webhook secret encryption).
 
 ## Known Issues / Tech Debt
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-20-retries-dlq` into `main` (or branch `T-21` off it).
-2. Present **`T-21` plan** (Redis atomic Lua rate limiter per provider & destination, `ADR-010` confirmation) and wait for owner OK before coding.
+1. Optionally merge `feat/t-21-rate-limiter` into `main` (or branch `T-22` off it).
+2. Present **`T-22` plan** (Webhook CRUD + `Fernet` encryption + SSRF guard, **`ADR-008`** + **`cryptography`** approval gate) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

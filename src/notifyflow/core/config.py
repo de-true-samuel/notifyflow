@@ -52,11 +52,13 @@ class Settings(BaseSettings):
         "allow_transactional"
     )
 
-    # Retries (T-18 / T-19)
+    # Retries & rate limits (T-18 / T-19 / T-21)
     retry_max_attempts: int = 5
     retry_base_delay_seconds: float = 2.0
     retry_max_delay_seconds: float = 300.0
     retry_jitter_enabled: bool = True
+    webhook_rate_limit_per_min: int = 60
+    email_rate_limit_per_min: int = 600
 
     # Email / SMTP (T-16 / T-17)
     email_provider_primary: Literal["smtp", "mock_email"] = "smtp"

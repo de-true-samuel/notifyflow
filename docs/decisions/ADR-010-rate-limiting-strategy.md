@@ -1,7 +1,7 @@
 # ADR-010: Rate Limiting Strategy
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)`
+- **Status:** `Accepted` (2026-12-21)
 
 ## Context
 External providers and merchant webhook endpoints enforce request quotas (e.g., 10,000 emails/min, 60 webhooks/min). Multiple concurrent workers must share a single coordinated rate limit so scaling `worker-webhook` to 8 instances doesn't multiply traffic 8× past a destination's limit (`FR-17`).

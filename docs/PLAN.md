@@ -241,7 +241,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Scheduler poller (`T-28`), admin list route (`T-30`).
 - **Verify:** `uv run pytest tests/integration/test_retries_and_dlq.py`
 
-#### T-21: Redis Atomic Lua Rate Limiter (Per Provider & Per Destination)
+- [x] **T-21: Redis Atomic Lua Rate Limiter (Per Provider & Per Destination)**
 - **Implements:** `FR-17`
 - **Depends on:** `T-2`, `ADR-010`
 - **Goal:** Coordinated atomic Redis rate limiter shared across horizontally scaled workers.
@@ -404,7 +404,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py` | `test_retry.py`, `test_retries_and_dlq.py` | 🔄 Worker wiring done (`T-20`; scheduler in `T-28`) |
 | `FR-15` | Dead-letter queue & replay | `T-20`, `T-30`, `T-32` | `reliability/dlq.py`, `workers/delivery_worker.py`, `api/routes/admin.py` | `test_retries_and_dlq.py`, `test_channel_isolation_dlq.py` | 🔄 DLQ emit done (`T-20`; admin list in `T-30`) |
 | `FR-16` | Webhooks CRUD, HMAC, SSRF, encrypt | `T-22`, `T-23`, `T-24`, `T-25` | `db/models.py` (`webhook_endpoints`), `core/ssrf.py`, `reliability/webhook_signing.py`, `providers/webhook.py` | `test_migrations.py`, `test_ssrf.py`, `test_webhook_signing.py`, `test_e2e_webhook.py` | 🔄 Schema done (`T-3`) |
-| `FR-17` | Per-provider/destination rate limiting | `T-21`, `T-26`, `T-32` | `reliability/rate_limit.py` | `test_rate_limit.py`, `test_rate_limit_and_retry_after.py` | ⏳ Pending |
+| `FR-17` | Per-provider/destination rate limiting | `T-21`, `T-26`, `T-32` | `reliability/rate_limit.py`, `workers/delivery_worker.py` | `test_rate_limit.py`, `test_rate_limit_and_retry_after.py` | 🔄 Implemented (`T-21`; webhook E2E in `T-26`) |
 | `FR-18` | API-key auth & RBAC scopes | `T-4` | `db/models.py` (`api_keys`), `core/security.py`, `api/deps.py`, `scripts/create_api_key.py` | `test_migrations.py`, `test_security.py`, `test_auth.py` | ✅ Implemented (`T-4`) |
 | `FR-19` | Scheduled notifications *(Should)* | `T-28` | `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_scheduler.py` | ⏳ Pending |
 | `FR-20` | Admin inspection APIs | `T-30` | `api/routes/admin.py` | `test_admin_and_metrics.py` | ⏳ Pending |

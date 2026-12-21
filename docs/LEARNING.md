@@ -121,6 +121,11 @@
 - **Mistake:** Test expected `"http_400"` while `MockSmsProvider` sets `error_code="BAD_REQUEST"`, which classifies as `"bad_request"`.
 - **Next time:** Confirm `ADR-010` before implementing the atomic Redis Lua rate limiter in `T-21`.
 
+### 2026-12-21 — T-21 Redis Atomic Lua Rate Limiter
+- **Learned:** Running `redis.call('TIME')` inside the Lua script eliminates worker clock-skew drift while keeping sliding-window pruning, counting, and insertion strictly atomic across concurrent workers (proven with a 20-coroutine burst allowing exactly 5).
+- **Mistake:** Minor line-wrap formatting in `delivery_worker.py` caught by `ruff format --check`.
+- **Next time:** Confirm `ADR-008` and approve `cryptography` before coding Webhook CRUD + SSRF + `Fernet` in `T-22`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**
