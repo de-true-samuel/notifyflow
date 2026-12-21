@@ -76,6 +76,11 @@
 - **Mistake:** Tried switching branches while `ADR-009` edits were unstaged; resolved cleanly with `git stash push -u` / `git stash pop`.
 - **Next time:** Always merge/branch *before* editing files for the next task.
 
+### 2026-12-21 — T-12 Notification Lifecycle State Machine
+- **Learned:** Testing all `8 × 8 = 64` `(source, target)` transitions exhaustively in one unit test leaves zero blind spots, and subclassing `InvalidStateTransitionError` from `ConflictError` integrates directly with the §5.1 `409` error envelope.
+- **Mistake:** `ruff` `SIM300` flagged `TERMINAL_STATES == expected_terminal` (constant on LHS).
+- **Next time:** Put expected local variables on the LHS when asserting equality against ALL_CAPS constants.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

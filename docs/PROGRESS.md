@@ -81,8 +81,14 @@
   - Implemented `templates/renderer.py` (`SandboxedEnvironment`, `StrictUndefined`, HTML autoescape for `email`), `templates/seed.py` (7 default `v1` templates matching `config/rules/default.yaml`, idempotent `seed_default_templates`, `resolve_template`, `list_templates`), `schemas/templates.py`, layer-pure `api/routes/templates.py` (`GET /templates`, `admin` scope), and mounted router in `main.py`.
   - Verified: `109 passed in 31.26s`, `ruff check`, `ruff format --check` (85 files), `mypy src tests scripts/create_api_key.py` (54 files).
 
+- **T-12 (Notification Lifecycle State Machine — complete):**
+  - Merged `feat/t-11-templates` into `main` (fast-forward) and pushed `origin/main` (`d4c233d`); branched `feat/t-12-state-machine`.
+  - No new dependencies added.
+  - Added `src/notifyflow/notifications/state_machine.py` (`NotificationStatus`, `ALLOWED_TRANSITIONS`, `TERMINAL_STATES`, `CANCELLABLE_STATES`, `InvalidStateTransitionError`, `can_transition`, `transition_status`).
+  - Verified: `112 passed` (exhaustive 64-pair matrix), `ruff check`, `ruff format --check` (87 files), `mypy src tests scripts/create_api_key.py` (56 files).
+
 ## In Progress
-- None (`T-11` closed; awaiting owner OK on `T-12` plan before coding notification lifecycle state machine).
+- None (`T-12` closed; awaiting owner OK on `T-13` plan before coding the idempotent Event Processor & fan-out).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -106,8 +112,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-11-templates` into `main` (or branch `T-12` off it).
-2. Present **`T-12` plan** (`notifications/state_machine.py` — 8-state enum & transition guard) and wait for owner OK before coding.
+1. Optionally merge `feat/t-12-state-machine` into `main` (or branch `T-13` off it).
+2. Present **`T-13` plan** (`events/processor.py` — idempotent fan-out, preference check, template pinning, scheduled `PENDING` vs immediate `QUEUED` + outbox rows) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

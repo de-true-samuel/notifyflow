@@ -152,7 +152,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** `POST/PUT /templates` CRUD (deferred to `T-35`).
 - **Verify:** `uv run pytest tests/unit/test_template_renderer.py tests/integration/test_templates_seed.py`
 
-#### T-12: Notification Lifecycle State Machine
+- [x] **T-12: Notification Lifecycle State Machine**
 - **Implements:** `FR-9`
 - **Depends on:** `T-3`
 - **Goal:** Centralize enum & transition guard for all 8 lifecycle states (`PENDING`, `QUEUED`, `SENDING`, `DELIVERED`, `FAILED`, `RETRYING`, `CANCELLED`, `DEAD_LETTER`).
@@ -396,7 +396,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `schemas/preferences.py`, `notifications/preferences.py`, `api/routes/preferences.py` | `test_preferences.py`, `test_preferences_api.py`, `test_webhook_rl_and_prefs.py` | 🔄 API done (`T-10`; worker hooks in `T-13`/`T-26`) |
 | `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py`, `api/routes/templates.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py` | 🔄 Templates done (`T-11`; pinning in `T-13`) |
 | `FR-8` | Template CRUD API *(Could)* | `T-35` | `api/routes/templates.py` | `test_templates_api.py` | ⏳ Deferred |
-| `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py` | `test_migrations.py`, `test_state_machine.py` | 🔄 Schema done (`T-3`) |
+| `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py` | `test_migrations.py`, `test_state_machine.py` | 🔄 State machine done (`T-12`; fan-out/workers next) |
 | `FR-10` | Notification GET / retry / cancel APIs | `T-18`, `T-32` | `api/routes/notifications.py`, `notifications/service.py` | `test_notifications_api.py` | ⏳ Pending |
 | `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | ⏳ Pending |
 | `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py` | ⏳ Pending |
