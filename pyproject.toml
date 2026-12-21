@@ -9,6 +9,7 @@ description = "Event-driven notification platform (FastAPI + PostgreSQL + Redis 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "alembic",
     "asyncpg",
     "fastapi",
     "pydantic-settings",
@@ -31,7 +32,7 @@ packages = ["src/notifyflow"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra -q"
+addopts = "-ra -q --import-mode=importlib"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 markers = [

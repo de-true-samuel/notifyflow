@@ -63,7 +63,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** ORM tables (except base), workers, events.
 - **Verify:** `docker compose up --build -d && curl -i localhost:8000/ready`
 
-#### T-3: Initial SQLAlchemy Models & Alembic Migration 001
+- [x] **T-3: Initial SQLAlchemy Models & Alembic Migration 001**
 - **Implements:** `FR-1`, `FR-4`, `FR-7`, `FR-9`, `FR-16`, `FR-18`
 - **Depends on:** `T-2`, `ADR-003`
 - **Goal:** Create all core tables, foreign keys, unique constraints, and partial indexes via Alembic.
@@ -388,24 +388,24 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 
 | Req ID | Summary | Task(s) | Code (Target) | Tests (Target) | Status |
 |---|---|---|---|---|---|
-| `FR-1` | `POST /events` async `202` + validation | `T-3`, `T-5`, `T-6` | `api/routes/events.py`, `events/service.py` | `test_event_schemas.py`, `test_post_events.py` | ⏳ Pending |
+| `FR-1` | `POST /events` async `202` + validation | `T-3`, `T-5`, `T-6` | `db/models.py` (`events`), `api/routes/events.py`, `events/service.py` | `test_migrations.py`, `test_event_schemas.py`, `test_post_events.py` | 🔄 Schema done (`T-3`) |
 | `FR-2` | Event-level idempotency & conflict | `T-5`, `T-6`, `T-32` | `reliability/idempotency.py`, `events/service.py` | `test_post_events.py`, `test_duplicate_events.py` | ⏳ Pending |
 | `FR-3` | `GET /events/{id}` inspection | `T-7` | `api/routes/events.py` | `test_get_event.py` | ⏳ Pending |
-| `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `events/outbox.py`, `workers/outbox_worker.py` | `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | ⏳ Pending |
+| `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | 🔄 Schema done (`T-3`) |
 | `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | ⏳ Pending |
 | `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `notifications/preferences.py`, `api/routes/preferences.py` | `test_preferences*.py`, `test_webhook_rl_and_prefs.py` | ⏳ Pending |
-| `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `templates/renderer.py`, `templates/seed.py` | `test_template_renderer.py`, `test_templates_seed.py` | ⏳ Pending |
+| `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py` | 🔄 Schema done (`T-3`) |
 | `FR-8` | Template CRUD API *(Could)* | `T-35` | `api/routes/templates.py` | `test_templates_api.py` | ⏳ Deferred |
-| `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `notifications/state_machine.py` | `test_state_machine.py` | ⏳ Pending |
+| `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py` | `test_migrations.py`, `test_state_machine.py` | 🔄 Schema done (`T-3`) |
 | `FR-10` | Notification GET / retry / cancel APIs | `T-18`, `T-32` | `api/routes/notifications.py`, `notifications/service.py` | `test_notifications_api.py` | ⏳ Pending |
 | `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_worker_crash_xautoclaim.py` | ⏳ Pending |
 | `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py` | ⏳ Pending |
 | `FR-13` | Provider failover *(Should)* | `T-27`, `T-32` | `providers/failover.py` | `test_failover.py`, `test_provider_failover.py` | ⏳ Pending |
 | `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py` | `test_retry.py`, `test_retries_and_dlq.py` | ⏳ Pending |
 | `FR-15` | Dead-letter queue & replay | `T-20`, `T-30`, `T-32` | `reliability/dlq.py`, `api/routes/admin.py` | `test_channel_isolation_dlq.py` | ⏳ Pending |
-| `FR-16` | Webhooks CRUD, HMAC, SSRF, encrypt | `T-22`, `T-23`, `T-24`, `T-25` | `core/ssrf.py`, `reliability/webhook_signing.py`, `providers/webhook.py` | `test_ssrf.py`, `test_webhook_signing.py`, `test_e2e_webhook.py` | ⏳ Pending |
+| `FR-16` | Webhooks CRUD, HMAC, SSRF, encrypt | `T-22`, `T-23`, `T-24`, `T-25` | `db/models.py` (`webhook_endpoints`), `core/ssrf.py`, `reliability/webhook_signing.py`, `providers/webhook.py` | `test_migrations.py`, `test_ssrf.py`, `test_webhook_signing.py`, `test_e2e_webhook.py` | 🔄 Schema done (`T-3`) |
 | `FR-17` | Per-provider/destination rate limiting | `T-21`, `T-26`, `T-32` | `reliability/rate_limit.py` | `test_rate_limit.py`, `test_rate_limit_and_retry_after.py` | ⏳ Pending |
-| `FR-18` | API-key auth & RBAC scopes | `T-4` | `core/security.py`, `api/deps.py` | `test_security.py`, `test_auth.py` | ⏳ Pending |
+| `FR-18` | API-key auth & RBAC scopes | `T-4` | `db/models.py` (`api_keys`), `core/security.py`, `api/deps.py` | `test_migrations.py`, `test_security.py`, `test_auth.py` | 🔄 Schema done (`T-3`) |
 | `FR-19` | Scheduled notifications *(Should)* | `T-28` | `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_scheduler.py` | ⏳ Pending |
 | `FR-20` | Admin inspection APIs | `T-30` | `api/routes/admin.py` | `test_admin_and_metrics.py` | ⏳ Pending |
 | `FR-21` | Structured JSON logging | `T-29` | `observability/logging.py` | `test_logging.py` | ⏳ Pending |

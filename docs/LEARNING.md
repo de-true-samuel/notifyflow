@@ -31,6 +31,11 @@
 - **Mistake:** Having `test_ready.py` in both `tests/unit/` and `tests/integration/` broke `mypy` until `explicit_package_bases = true` was enabled in `pyproject.toml`.
 - **Next time:** Check Windows service permissions before assuming ports can be freed non-elevated; also keep `asyncio_default_fixture_loop_scope = "function"` explicit for `pytest-asyncio`.
 
+### 2026-12-21 — T-3 Initial SQLAlchemy Models & Alembic Migration 001
+- **Learned:** Running `alembic check` after `upgrade -> downgrade -> upgrade` catches any subtle drift between ORM `models.py` and the handwritten migration (`0` ops detected!). Using DB `CHECK` constraints for channels and lifecycle states keeps future migrations much simpler than Postgres `ENUM` types.
+- **Mistake:** Running `tests/unit` and `tests/integration` separately in `T-2` hid a pytest import-file mismatch for duplicate `test_ready.py` filenames until `uv run pytest` ran across both (fixed with `--import-mode=importlib`).
+- **Next time:** Always run bare `uv run pytest` (not only subdirectory subsets) so cross-directory collection bugs surface immediately.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

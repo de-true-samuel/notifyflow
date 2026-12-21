@@ -24,8 +24,15 @@
   - Implemented `core/config.py` (DB/Redis/timeout settings), `db/{base,session,redis}.py`, layer-pure `GET /ready` in `api/routes/health.py` (AST test verifies no `sqlalchemy`/`redis`/`asyncpg` imports), `main.py` lifespan resource management, `Dockerfile`, `.dockerignore`, and `docker-compose.yml`.
   - Verified: `19 passed` unit tests, `2 passed` real-PG/Redis integration tests, `ruff check`, `ruff format --check`, `mypy src tests` (19 files), `docker compose config`, `docker compose build api`, `docker compose up -d --wait` (all 4 containers healthy: `postgres`, `redis`, `mailpit`, `api`), `/health` (`200`), `/ready` (`200` up, `503` with Redis stopped, `200` after Redis restart).
 
+- **T-3 (Initial SQLAlchemy Models & Alembic Migration 001 — complete):**
+  - Merged `feat/t-2-docker-ready` into `main` (fast-forward) and pushed `origin/main` (`9afb567`); branched `feat/t-3-initial-schema`.
+  - Added dep: `alembic 1.20.1` (`mako 1.4.3`, `markupsafe 3.0.4`).
+  - Added `alembic.ini`, `alembic/env.py` (async runner using `Settings().database_url`), `alembic/script.py.mako`, `alembic/versions/001_initial_schema.py`, `src/notifyflow/db/models.py` (all 8 core tables, FKs, unique constraints, CHECK constraints incl. webhook endpoint required on `channel='webhook'`, and 3 partial indexes).
+  - Configured `--import-mode=importlib` in `pyproject.toml` so `uv run pytest` collects identically named test files across `tests/unit/` and `tests/integration/`.
+  - Verified: `alembic upgrade head -> downgrade base -> upgrade head`, `alembic check` (`No new upgrade operations detected.`), `uv run pytest` (`24 passed`), `ruff check`, `ruff format --check`, `mypy src tests` (21 files).
+
 ## In Progress
-- None (`T-2` closed; awaiting owner OK on `T-3` plan before coding).
+- None (`T-3` closed; awaiting owner OK on `T-4` plan before coding).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -46,8 +53,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-2-docker-ready` into `main` (or branch `T-3` off it).
-2. Present `T-3` plan (all 8 tables, Alembic `001_initial_schema`, `CHECK` constraint question for webhook rows) and wait for owner OK before coding `T-3`.
+1. Optionally merge `feat/t-3-initial-schema` into `main` (or branch `T-4` off it).
+2. Present `T-4` plan (API-key auth `core/security.py`, `api/deps.py`, `scripts/create_api_key.py`, scope checks, tests) and wait for owner OK before coding `T-4`.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).
