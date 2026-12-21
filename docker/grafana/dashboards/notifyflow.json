@@ -71,7 +71,7 @@
     },
     {
       "id": 5,
-      "title": "Provider Error Rate",
+      "title": "Provider Requests by Status",
       "type": "timeseries",
       "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
       "datasource": { "type": "prometheus", "uid": "Prometheus" },

@@ -17,6 +17,7 @@ from notifyflow.db.models import Event, Notification, OutboxEvent
 from notifyflow.db.redis import create_redis_client
 from notifyflow.db.session import create_engine, create_session_factory
 from notifyflow.notifications.rules import RuleEngine
+from notifyflow.observability.metrics import REGISTRY
 from notifyflow.templates.seed import seed_default_templates
 from notifyflow.workers.base import (
     StreamConsumer,
@@ -135,6 +136,13 @@ async def test_poison_pill_message_is_moved_to_dlq_and_acked() -> None:
     stream = f"test:stream:{generate_id('out')}"
     dlq = f"test:dlq:{generate_id('out')}"
     group = "test-group"
+    dlq_metric_before = float(
+        REGISTRY.get_sample_value(
+            "notifications_dlq_total",
+            {"channel": "events", "reason": "poison_pill"},
+        )
+        or 0.0
+    )
 
     async def _always_fail(msg: StreamMessage) -> None:
         raise ValueError(f"bad payload {msg.message_id}")
@@ -168,6 +176,14 @@ async def test_poison_pill_message_is_moved_to_dlq_and_acked() -> None:
         assert len(dlq_entries) == 1
         assert dlq_entries[0]["stream"] == stream
         assert dlq_entries[0]["reason"] == "poison_pill"
+        dlq_metric_after = float(
+            REGISTRY.get_sample_value(
+                "notifications_dlq_total",
+                {"channel": "events", "reason": "poison_pill"},
+            )
+            or 0.0
+        )
+        assert dlq_metric_after == dlq_metric_before + 1.0
     finally:
         await redis_client.delete(stream, dlq)
         await redis_client.aclose()

@@ -55,5 +55,5 @@ def test_grafana_provisioning_and_dashboard_panels() -> None:
         "Delivery Success Rate",
         "p95 Delivery Latency",
         "Queue Latency & DLQ",
-        "Provider Error Rate",
+        "Provider Requests by Status",
     } <= titles

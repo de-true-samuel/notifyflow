@@ -18,6 +18,7 @@ from redis.exceptions import ResponseError
 
 from notifyflow.core.clock import format_utc_iso, utc_now
 from notifyflow.observability.logging import log_context
+from notifyflow.observability.metrics import NOTIFICATIONS_DLQ_TOTAL
 from notifyflow.observability.tracing import (
     child_traceparent,
     parse_traceparent,
@@ -199,6 +200,12 @@ class StreamConsumer:
                         maxlen=self._stream_maxlen,
                         approximate=True,
                     )
+                    channel = (
+                        self._stream.split(":", 1)[1]
+                        if self._stream.startswith("notifications:")
+                        else "events"
+                    )
+                    NOTIFICATIONS_DLQ_TOTAL.labels(channel=channel, reason="poison_pill").inc()
                     await self._redis.xack(self._stream, self._group, message.message_id)
                     logger.error(
                         "Poison-pill message moved to DLQ stream=%s msg=%s deliveries=%d: %s",
