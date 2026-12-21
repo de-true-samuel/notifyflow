@@ -290,7 +290,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** Production deployment of sink (lives in `dev`/`test` Compose profile).
 - **Verify:** `uv run pytest tests/integration/test_e2e_webhook.py`
 
-#### T-26: Notification Fan-Out Polish for `webhook` Rate Limits & Dual Preference Check
+- [x] **T-26: Notification Fan-Out Polish for `webhook` Rate Limits & Dual Preference Check**
 - **Implements:** `FR-6`, `FR-17`
 - **Depends on:** `T-21`, `T-25`, `ADR-005`
 - **Goal:** Verify per-endpoint webhook rate limit and pre-send preference re-check inside `delivery_worker.py` (skipped cleanly for mandatory `security` category if `OQ-4` specifies).
@@ -393,7 +393,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-3` | `GET /events/{id}` inspection | `T-7` | `api/routes/events.py`, `events/service.py`, `schemas/events.py` | `test_get_event.py` | ✅ Implemented (`T-7`) |
 | `FR-4` | Transactional outbox relay | `T-3`, `T-6`, `T-8`, `T-32` | `db/models.py` (`outbox_events`), `events/service.py`, `events/outbox.py`, `workers/outbox_worker.py` | `test_migrations.py`, `test_post_events.py`, `test_outbox_relay.py`, `test_redis_outage_and_recovery.py` | ✅ Implemented (`T-8`; chaos suite in `T-32`) |
 | `FR-5` | Configurable YAML rule engine | `T-9`, `T-13` | `config/rules/default.yaml`, `notifications/rules.py`, `events/processor.py` | `test_rules.py`, `test_event_processor.py` | ✅ Implemented (`T-9`, `T-13`) |
-| `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `schemas/preferences.py`, `notifications/preferences.py`, `api/routes/preferences.py`, `events/processor.py` | `test_preferences.py`, `test_preferences_api.py`, `test_event_processor.py`, `test_webhook_rl_and_prefs.py` | 🔄 Fan-out done (`T-13`; pre-send check in `T-26`) |
+| `FR-6` | User preferences API & evaluation | `T-10`, `T-13`, `T-26` | `schemas/preferences.py`, `notifications/preferences.py`, `api/routes/preferences.py`, `events/processor.py`, `workers/delivery_worker.py` | `test_preferences.py`, `test_preferences_api.py`, `test_event_processor.py`, `test_webhook_rl_and_prefs.py` | ✅ Implemented (`T-26`) |
 | `FR-7` | Versioned sandboxed templates | `T-11`, `T-13` | `db/models.py` (`templates`), `templates/renderer.py`, `templates/seed.py`, `api/routes/templates.py`, `events/processor.py` | `test_migrations.py`, `test_template_renderer.py`, `test_templates_seed.py`, `test_event_processor.py` | ✅ Implemented (`T-11`, `T-13`) |
 | `FR-8` | Template CRUD API *(Could)* | `T-35` | `api/routes/templates.py` | `test_templates_api.py` | ⏳ Deferred |
 | `FR-9` | Notification lifecycle state machine | `T-3`, `T-12`, `T-13`, `T-17` | `db/models.py` (`notifications`, `delivery_attempts`), `notifications/state_machine.py`, `events/processor.py`, `workers/delivery_worker.py` | `test_migrations.py`, `test_state_machine.py`, `test_event_processor.py`, `test_e2e_email_sms_push.py` | ✅ Implemented (`T-17`) |
@@ -404,7 +404,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py` | `test_retry.py`, `test_retries_and_dlq.py` | 🔄 Worker wiring done (`T-20`; scheduler in `T-28`) |
 | `FR-15` | Dead-letter queue & replay | `T-20`, `T-30`, `T-32` | `reliability/dlq.py`, `workers/delivery_worker.py`, `api/routes/admin.py` | `test_retries_and_dlq.py`, `test_channel_isolation_dlq.py` | 🔄 DLQ emit done (`T-20`; admin list in `T-30`) |
 | `FR-16` | Webhooks CRUD, HMAC, SSRF, encrypt | `T-22`, `T-23`, `T-24`, `T-25` | `db/models.py` (`webhook_endpoints`), `core/ssrf.py`, `core/security.py`, `api/routes/webhooks.py`, `reliability/webhook_signing.py`, `providers/webhook.py`, `workers/delivery_worker.py`, `scripts/webhook_sink.py` | `test_migrations.py`, `test_ssrf.py`, `test_webhooks_api.py`, `test_webhook_signing.py`, `test_webhook_provider.py`, `test_e2e_webhook.py` | ✅ Implemented (`T-25`) |
-| `FR-17` | Per-provider/destination rate limiting | `T-21`, `T-26`, `T-32` | `reliability/rate_limit.py`, `workers/delivery_worker.py` | `test_rate_limit.py`, `test_rate_limit_and_retry_after.py` | 🔄 Implemented (`T-21`; webhook E2E in `T-26`) |
+| `FR-17` | Per-provider/destination rate limiting | `T-21`, `T-26`, `T-32` | `reliability/rate_limit.py`, `workers/delivery_worker.py` | `test_rate_limit.py`, `test_webhook_rl_and_prefs.py`, `test_rate_limit_and_retry_after.py` | ✅ Implemented (`T-26`; chaos in `T-32`) |
 | `FR-18` | API-key auth & RBAC scopes | `T-4` | `db/models.py` (`api_keys`), `core/security.py`, `api/deps.py`, `scripts/create_api_key.py` | `test_migrations.py`, `test_security.py`, `test_auth.py` | ✅ Implemented (`T-4`) |
 | `FR-19` | Scheduled notifications *(Should)* | `T-28` | `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_scheduler.py` | ⏳ Pending |
 | `FR-20` | Admin inspection APIs | `T-30` | `api/routes/admin.py` | `test_admin_and_metrics.py` | ⏳ Pending |

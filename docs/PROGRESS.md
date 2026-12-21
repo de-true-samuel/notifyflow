@@ -171,8 +171,15 @@
   - Added `worker-webhook` and `webhook-sink` (`profiles: ["dev", "test"]`, mounting `./scripts:/app/scripts:ro`) to `docker-compose.yml`.
   - Verified: `193 passed in 47.09s` (full suite incl. real in-process `uvicorn` E2E webhook `200`, `503` → retry → `DEAD_LETTER` + DLQ, and deactivated-endpoint cancel tests), `docker compose --profile dev config -q`, `ruff check .`, `ruff format --check .` (123 files), `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py` (92 files).
 
+- **T-26 (Webhook Rate Limits & Dual Preference Check — complete):**
+  - Merged `feat/t-25-webhook-sink` into `main` (fast-forward) and pushed `origin/main` (`ea49d75`); branched `feat/t-26-webhook-rl-prefs`.
+  - No new dependencies added.
+  - Moved Redis rate-limit check in `src/notifyflow/workers/delivery_worker.py` **before** `decrypt_secret` / template rendering so throttled deliveries never decrypt secrets or burn CPU/attempts.
+  - Added `tests/integration/test_webhook_rl_and_prefs.py` verifying post-fan-out preference disable cancels cleanly (`CANCELLED: suppressed_by_preference`), mandatory `security` bypasses a disabled DB row, per-endpoint `rate_limit_per_min` is enforced across 2 concurrent worker connections (2 delivered, 3 deferred with `attempt_count == 0`, `decrypt_calls == 2`), and separate endpoints have isolated buckets.
+  - Verified: `196 passed in 49.02s`, `ruff check .`, `ruff format --check .` (124 files), `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py` (93 files).
+
 ## In Progress
-- None (`T-25` closed; awaiting owner OK on `T-26` plan before verifying webhook per-endpoint rate limits across 2 worker instances and pre-send preference re-checks).
+- None (`T-26` closed; awaiting owner OK on `T-27` plan for passive circuit-breaker failover).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -199,8 +206,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Merge `feat/t-25-webhook-sink` into `main` (fast-forward) and branch `feat/t-26-webhook-rl-prefs` off `main`.
-2. Present **`T-26` plan** (dual preference re-check + per-endpoint webhook rate limit across 2 concurrent worker instances) and wait for owner OK before coding.
+1. Merge `feat/t-26-webhook-rl-prefs` into `main` (fast-forward) and branch `feat/t-27-provider-failover` off `main`.
+2. Present **`T-27` plan** (`[SHOULD]` Provider Failover & Passive Health Circuit Breaker) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

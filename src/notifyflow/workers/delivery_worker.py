@@ -184,6 +184,23 @@ async def process_delivery(
         template_subject = template.subject if template is not None else None
         template_body = template.body if template is not None else None
 
+    # --- Atomic rate limit check BEFORE secret decryption / rendering ---
+    if rate_limiter is not None:
+        checks: list[tuple[str, int]] = []
+        if provider_rate_limit_per_min is not None:
+            checks.append((provider_rate_limit_key(provider.name), provider_rate_limit_per_min))
+        if webhook_endpoint_id is not None and effective_webhook_rl is not None:
+            checks.append((webhook_rate_limit_key(webhook_endpoint_id), effective_webhook_rl))
+        for rl_key, limit in checks:
+            decision = await rate_limiter.check(rl_key, limit=limit, window_seconds=60.0)
+            if not decision.allowed:
+                jitter = random.uniform(0.0, 1.0)
+                return await _defer_for_rate_limit(
+                    session_factory,
+                    notification_id=notification_id,
+                    delay_seconds=decision.retry_after_seconds + jitter,
+                )
+
     # --- Build payload / render template outside DB lock ---
     request_metadata: dict[str, Any] = {}
     if channel == "webhook":
@@ -257,23 +274,6 @@ async def process_delivery(
                 dlq_stream=dlq_stream,
                 stream_maxlen=stream_maxlen,
             )
-
-    # --- Atomic rate limit check (do NOT burn attempt_count if throttled) ---
-    if rate_limiter is not None:
-        checks: list[tuple[str, int]] = []
-        if provider_rate_limit_per_min is not None:
-            checks.append((provider_rate_limit_key(provider.name), provider_rate_limit_per_min))
-        if webhook_endpoint_id is not None and effective_webhook_rl is not None:
-            checks.append((webhook_rate_limit_key(webhook_endpoint_id), effective_webhook_rl))
-        for rl_key, limit in checks:
-            decision = await rate_limiter.check(rl_key, limit=limit, window_seconds=60.0)
-            if not decision.allowed:
-                jitter = random.uniform(0.0, 1.0)
-                return await _defer_for_rate_limit(
-                    session_factory,
-                    notification_id=notification_id,
-                    delay_seconds=decision.retry_after_seconds + jitter,
-                )
 
     # --- Call external provider outside DB lock ---
     request = DeliveryRequest(

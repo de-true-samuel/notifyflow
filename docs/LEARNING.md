@@ -146,6 +146,11 @@
 - **Mistake:** Loading a `@dataclass` module with `from __future__ import annotations` via `importlib.util.spec_from_file_location` requires registering `sys.modules[spec.name] = module` before `exec_module`; also `order.created` has no webhook rule (`payment.completed` does) and `RETRYING` must transition through `QUEUED` before `SENDING`.
 - **Next time:** Verify dual preference re-checks and per-endpoint webhook rate limits across 2 concurrent workers in `T-26`.
 
+### 2026-12-21 — T-26 Webhook Rate Limits & Dual Preference Check
+- **Learned:** Running the atomic Redis rate-limit check *before* `decrypt_secret` and template rendering ensures throttled deliveries neither touch plaintext secrets nor waste rendering work while preserving `attempt_count == 0`.
+- **Mistake:** `mypy --no-implicit-reexport` flagged accessing `delivery_worker.decrypt_secret` directly in the test (imported `decrypt_secret as real_decrypt` from `notifyflow.core.security` instead).
+- **Next time:** Implement passive health circuit-breaker failover (`HEALTHY` / `DEGRADED` / `UNHEALTHY` / `HALF_OPEN`) in `T-27`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**
