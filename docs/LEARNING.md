@@ -156,6 +156,11 @@
 - **Mistake:** Defaulting `degraded_threshold=2` unconditionally broke `CircuitBreaker(failure_threshold=1)` (fixed by defaulting `degraded_threshold` to `min(2, failure_threshold)`).
 - **Next time:** Confirm `ADR-012` (the last `Proposed (Default)` ADR) before starting the unified `PENDING`/`RETRYING` scheduler worker in `T-28`.
 
+### 2026-12-21 — T-28 Durable Scheduler Worker (`PENDING` & `RETRYING`)
+- **Learned:** One `FOR UPDATE SKIP LOCKED` poller covering both `PENDING` (`scheduled_at <= now()`) and `RETRYING` (`next_retry_at <= now()`) partial indexes gives atomic cancellation, zero Redis-loss risk, and exact-once outbox enqueueing across concurrent replicas.
+- **Mistake:** Test fixture for the `reminder` template omitted `title` (caught by `StrictUndefined` rendering failure → `DEAD_LETTER`).
+- **Next time:** Build single-line structured JSON logging with `contextvars` correlation IDs and secret redaction in `T-29`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

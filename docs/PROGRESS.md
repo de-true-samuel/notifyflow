@@ -185,8 +185,15 @@
   - Added `email_provider_fallback` (default `"none"`), `circuit_breaker_failure_threshold` (`5`), and `circuit_breaker_cooldown_seconds` (`30.0`) to `core/config.py` and `.env.example`, and wired `FailoverProvider` into `build_default_provider("email", settings)` in `workers/delivery_worker.py`.
   - Verified: `202 passed` (full unit + integration suite across `test_failover.py` & `test_provider_failover.py`), `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
 
+- **T-28 (`[SHOULD]` Durable Scheduler Worker — complete!):**
+  - Merged `feat/t-27-provider-failover` into `main` (fast-forward) and pushed `origin/main` (`e923089`); branched `feat/t-28-scheduler-worker`.
+  - Flipped **`ADR-012`** (PostgreSQL-backed `FOR UPDATE SKIP LOCKED` scheduler) to `Accepted` — **all 12/12 ADRs are now `Accepted`!**
+  - No new dependencies added.
+  - Added `scheduler_poll_interval_seconds` (`1.0`) and `scheduler_batch_size` (`100`) to `core/config.py`, implemented `src/notifyflow/notifications/scheduler.py` (`promote_due_notifications` promoting due `PENDING` and `RETRYING` rows to `QUEUED` + atomic `outbox_events` insert, preserving `scheduled_at` and clearing `next_retry_at`), `src/notifyflow/workers/scheduler_worker.py`, and `worker-scheduler` in `docker-compose.yml`.
+  - Verified: `205 passed` (incl. `test_scheduler.py` concurrent 20-row `SKIP LOCKED`, future/cancelled exclusion, and `RETRYING` → scheduler → outbox → `DELIVERED`), `docker compose --profile dev config -q`, `ruff check .`, `ruff format --check .`, `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py`.
+
 ## In Progress
-- None (`T-27` closed, **Milestone `M6` complete**; **confirm `ADR-012`** before starting `T-28` durable scheduler worker).
+- None (`T-28` closed; awaiting owner OK on `T-29` plan for structured JSON logging with correlation IDs and secret redaction).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -207,14 +214,14 @@
 - **Test HTTP Client (`T-1`):** Use `httpx2` in `dev` deps instead of `httpx` to avoid `starlette 1.11.2` deprecation warning in `TestClient`.
 
 ## Pending Owner Confirmations (Before Later Tasks)
-- Only **`ADR-012`** (PostgreSQL-backed scheduler `FOR UPDATE SKIP LOCKED`) remains `Proposed (Default)` — confirm before `T-28`.
+- None — **all 12/12 ADRs are `Accepted`!** (Note: confirm worker Prometheus scrape mode before `T-30`.)
 
 ## Known Issues / Tech Debt
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Merge `feat/t-27-provider-failover` into `main` (fast-forward) and branch `feat/t-28-scheduler-worker` off `main`.
-2. **Confirm `ADR-012`** (PostgreSQL `FOR UPDATE SKIP LOCKED` scheduler for both `PENDING` and `RETRYING` — the final `Proposed (Default)` ADR) and **`T-28` plan** before coding.
+1. Merge `feat/t-28-scheduler-worker` into `main` (fast-forward) and branch `feat/t-29-structured-logging` off `main`.
+2. Present **`T-29` plan** (structured JSON logging with correlation IDs & secret redaction) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).

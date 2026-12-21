@@ -26,7 +26,7 @@ ADRs record **important technical decisions**, the **options considered**, the *
 | [ADR-009](ADR-009-template-versioning-and-rendering.md) | Immutable Versioned Templates & Sandboxed Jinja2 | `Accepted` | `FR-7`, `FR-8`, `OQ-6` |
 | [ADR-010](ADR-010-rate-limiting-strategy.md) | Redis Per-Provider & Per-Destination Rate Limiting | `Accepted` | `FR-17` |
 | [ADR-011](ADR-011-api-authentication-and-authorization.md) | Hashed API-Key Auth & RBAC Scopes (single-tenant) | `Accepted` | `FR-18`, `OQ-8` |
-| [ADR-012](ADR-012-scheduling-mechanism.md) | PostgreSQL-Backed Scheduler (`FOR UPDATE SKIP LOCKED`) | `Proposed (Default)` | `FR-19` |
+| [ADR-012](ADR-012-scheduling-mechanism.md) | PostgreSQL-Backed Scheduler (`FOR UPDATE SKIP LOCKED`) | `Accepted` | `FR-19` |
 
 ## Note for the Owner
 

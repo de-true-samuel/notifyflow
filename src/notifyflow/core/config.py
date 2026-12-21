@@ -42,9 +42,11 @@ class Settings(BaseSettings):
     # Worker concurrency (T-14)
     worker_concurrency: int = 4
 
-    # Outbox relay (T-8)
+    # Outbox relay & scheduler (T-8 / T-28)
     outbox_poll_interval_seconds: float = 0.5
     outbox_batch_size: int = 100
+    scheduler_poll_interval_seconds: float = 1.0
+    scheduler_batch_size: int = 100
 
     # Rules & preferences (T-9 / T-10)
     rules_config_path: str = "config/rules/default.yaml"

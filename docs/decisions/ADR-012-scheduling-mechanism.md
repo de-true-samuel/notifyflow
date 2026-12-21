@@ -1,7 +1,7 @@
 # ADR-012: Scheduling Mechanism (Delayed & Retry Scheduling)
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)`
+- **Status:** `Accepted` (confirmed by owner 2026-12-21)
 
 ## Context
 Both delayed/scheduled notifications (`scheduled_for`, `FR-19`) and non-blocking exponential backoff retries (`next_retry_at`, `FR-14`) need a durable mechanism to wait until a future UTC timestamp and then enqueue the notification onto the right channel Redis Stream — **without** losing scheduled items on Redis restarts or double-enqueueing across multiple scheduler replicas.

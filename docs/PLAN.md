@@ -312,7 +312,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 
 ### M7: Scheduling, Observability & Admin APIs
 
-#### T-28: `[SHOULD]` Durable Scheduler Worker (`PENDING` & `RETRYING`)
+- [x] **T-28: `[SHOULD]` Durable Scheduler Worker (`PENDING` & `RETRYING`)**
 - **Implements:** `FR-14`, `FR-19`
 - **Depends on:** `T-13`, `T-20`, `ADR-012`
 - **Goal:** Single unified `FOR UPDATE SKIP LOCKED` poller promoting due `PENDING` (`scheduled_at <= now()`) and `RETRYING` (`next_retry_at <= now()`) rows into `QUEUED` + `outbox_events`.
@@ -401,12 +401,12 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 | `FR-11` | Independent Redis Streams workers | `T-14`, `T-17`, `T-25`, `T-32` | `workers/base.py`, `workers/event_worker.py`, `workers/delivery_worker.py` | `test_stream_consumer.py`, `test_e2e_email_sms_push.py`, `test_e2e_webhook.py`, `test_worker_crash_xautoclaim.py` | ✅ All 4 channel workers done (`T-25`; chaos in `T-32`) |
 | `FR-12` | Provider protocols & adapters | `T-15`, `T-16`, `T-17`, `T-24` | `providers/{base,email,sms,push,webhook}.py` | `test_mock_providers.py`, `test_smtp_provider.py`, `test_webhook_provider.py` | ✅ Implemented (`T-24`) |
 | `FR-13` | Provider failover *(Should)* | `T-27`, `T-32` | `providers/failover.py`, `workers/delivery_worker.py` | `test_failover.py`, `test_provider_failover.py` | ✅ Implemented (`T-27`; chaos in `T-32`) |
-| `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py` | `test_retry.py`, `test_retries_and_dlq.py` | 🔄 Worker wiring done (`T-20`; scheduler in `T-28`) |
+| `FR-14` | Retry backoff, jitter, `Retry-After` | `T-19`, `T-20`, `T-28`, `T-32` | `reliability/retry.py`, `workers/delivery_worker.py`, `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_retry.py`, `test_retries_and_dlq.py`, `test_scheduler.py` | ✅ Implemented (`T-28`; chaos in `T-32`) |
 | `FR-15` | Dead-letter queue & replay | `T-20`, `T-30`, `T-32` | `reliability/dlq.py`, `workers/delivery_worker.py`, `api/routes/admin.py` | `test_retries_and_dlq.py`, `test_channel_isolation_dlq.py` | 🔄 DLQ emit done (`T-20`; admin list in `T-30`) |
 | `FR-16` | Webhooks CRUD, HMAC, SSRF, encrypt | `T-22`, `T-23`, `T-24`, `T-25` | `db/models.py` (`webhook_endpoints`), `core/ssrf.py`, `core/security.py`, `api/routes/webhooks.py`, `reliability/webhook_signing.py`, `providers/webhook.py`, `workers/delivery_worker.py`, `scripts/webhook_sink.py` | `test_migrations.py`, `test_ssrf.py`, `test_webhooks_api.py`, `test_webhook_signing.py`, `test_webhook_provider.py`, `test_e2e_webhook.py` | ✅ Implemented (`T-25`) |
 | `FR-17` | Per-provider/destination rate limiting | `T-21`, `T-26`, `T-32` | `reliability/rate_limit.py`, `workers/delivery_worker.py` | `test_rate_limit.py`, `test_webhook_rl_and_prefs.py`, `test_rate_limit_and_retry_after.py` | ✅ Implemented (`T-26`; chaos in `T-32`) |
 | `FR-18` | API-key auth & RBAC scopes | `T-4` | `db/models.py` (`api_keys`), `core/security.py`, `api/deps.py`, `scripts/create_api_key.py` | `test_migrations.py`, `test_security.py`, `test_auth.py` | ✅ Implemented (`T-4`) |
-| `FR-19` | Scheduled notifications *(Should)* | `T-28` | `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_scheduler.py` | ⏳ Pending |
+| `FR-19` | Scheduled notifications *(Should)* | `T-28` | `notifications/scheduler.py`, `workers/scheduler_worker.py` | `test_scheduler.py` | ✅ Implemented (`T-28`) |
 | `FR-20` | Admin inspection APIs | `T-30` | `api/routes/admin.py` | `test_admin_and_metrics.py` | ⏳ Pending |
 | `FR-21` | Structured JSON logging | `T-29` | `observability/logging.py` | `test_logging.py` | ⏳ Pending |
 | `FR-22` | Prometheus `/metrics` | `T-30` | `observability/metrics.py` | `test_admin_and_metrics.py` | ⏳ Pending |
