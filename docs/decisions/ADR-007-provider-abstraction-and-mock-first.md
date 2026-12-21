@@ -1,7 +1,7 @@
 # ADR-007: Provider Protocols, Mailpit SMTP & Passive Failover
 
 - **Date:** 2026-12-19
-- **Status:** `Proposed (Default)`
+- **Status:** `Accepted` (2026-12-21)
 
 ## Context
 NotifyFlow must avoid coupling delivery workers to any single email/SMS/push vendor, support real local email inspection without paid API credentials, allow deterministic fault injection in tests, and support provider failover (`FR-12`, `FR-13`).

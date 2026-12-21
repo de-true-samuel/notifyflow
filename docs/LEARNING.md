@@ -91,6 +91,11 @@
 - **Mistake:** None during implementation — all 120 tests, `ruff`, `mypy`, and `docker compose config` passed on the first run.
 - **Next time:** Confirm `ADR-007` before implementing provider protocols and mock adapters in `T-15`.
 
+### 2026-12-21 — T-15 Provider Protocols & Mock Providers
+- **Learned:** Putting fault injection (`success`, `500`, `429`, `timeout`, `400`, plus scripted sequences) in a single `MockChannelProvider` base keeps `email`, `sms`, and `push` mocks tiny while conforming to runtime-checkable `Protocol`s.
+- **Mistake:** None — clean first-try green (`126 passed`, 67 files typed).
+- **Next time:** Request explicit owner approval for `aiosmtplib` before starting `T-16` (`SmtpEmailProvider`).
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

@@ -99,8 +99,15 @@
   - Added stream consumer settings (`core/config.py`), `workers/base.py` (`StreamConsumer` with idempotent `XGROUP CREATE ... MKSTREAM`, `XAUTOCLAIM`, `XREADGROUP`, `XACK` only after handler succeeds, poison-pill DLQ via `XPENDING`, `SIGTERM`/`SIGINT` shutdown), `workers/event_worker.py` (loads YAML rules, seeds default `v1` templates, handles `events:ingest`), `COPY config ./config` in `Dockerfile`, and `worker-events` in `docker-compose.yml`.
   - Verified: `120 passed in 34.37s`, `ruff check`, `ruff format --check` (92 files), `mypy src tests scripts/create_api_key.py` (61 files), `docker compose config --quiet`.
 
+- **T-15 (Provider Protocols & Mock Providers — complete):**
+  - Merged `feat/t-14-stream-consumer` into `main` (fast-forward) and pushed `origin/main` (`177b70f`); branched `feat/t-15-mock-providers`.
+  - Flipped **`ADR-007`** (Provider Protocols, Mailpit SMTP & Passive Failover) to `Accepted`.
+  - No new dependencies added.
+  - Added `providers/base.py` (`DeliveryRequest`, `DeliveryResult`, runtime-checkable `Protocol`s, `MockChannelProvider` with fault modes + scripted sequences) and `MockEmailProvider`, `MockSmsProvider`, `MockPushProvider`.
+  - Verified: `126 passed in 33.68s`, `ruff check`, `ruff format --check` (98 files), `mypy src tests scripts/create_api_key.py` (67 files).
+
 ## In Progress
-- None (`T-14` closed; awaiting owner OK on `T-15` plan & `ADR-007` confirmation before coding provider protocols and mock adapters).
+- None (`T-15` closed; awaiting owner OK on `T-16` plan & **`aiosmtplib`** dependency approval before coding `SmtpEmailProvider`).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -108,6 +115,7 @@
 - **`ADR-003`:** Transactional Outbox (`outbox_events` + `FOR UPDATE SKIP LOCKED` relay).
 - **`ADR-004`:** At-Least-Once delivery semantics with 3-layer idempotency (`Accepted` 2026-12-21).
 - **`ADR-005` / `OQ-2` / `OQ-4`:** Dual-check preference evaluation (fan-out + pre-send); mandatory `security` cannot be opted out (`Accepted` 2026-12-21).
+- **`ADR-007`:** Typed provider `Protocol`s, Mailpit SMTP, mock adapters, and passive failover (`Accepted` 2026-12-21).
 - **`ADR-009` / `OQ-6`:** Immutable versioned templates in PostgreSQL, seed-only in MVP, rendered via Jinja2 `SandboxedEnvironment` + `StrictUndefined` + HTML autoescape (`Accepted` 2026-12-21).
 - **`ADR-011` / `OQ-8`:** Hashed API keys (`SHA-256`) with single-tenant RBAC scopes (`producer`, `preferences`, `admin`).
 - **`OQ-2`–`OQ-7`, `OQ-9`:** Accepted proposed defaults in `docs/SPEC.md` §8 (no `recipients` table in `T-3`).
@@ -117,15 +125,15 @@
 - **Test HTTP Client (`T-1`):** Use `httpx2` in `dev` deps instead of `httpx` to avoid `starlette 1.11.2` deprecation warning in `TestClient`.
 
 ## Pending Owner Confirmations (Before Later Tasks)
-- Remaining ADRs (`ADR-006`, `ADR-007`, `ADR-008`, `ADR-010`, `ADR-012`) are still `Proposed (Default)` — confirm before the task that locks each one in (`T-15`, `T-19`, `T-21`, `T-22`, `T-28`).
+- Remaining ADRs (`ADR-006`, `ADR-008`, `ADR-010`, `ADR-012`) are still `Proposed (Default)` — confirm before the task that locks each one in (`T-19`, `T-21`, `T-22`, `T-28`).
 - Approve `aiosmtplib` before `T-16` and `cryptography` before `T-22`.
 
 ## Known Issues / Tech Debt
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-14-stream-consumer` into `main` (or branch `T-15` off it).
-2. Present **`T-15` plan** (`providers/{base,email,sms,push}.py` protocols + fault-injectable mock adapters, `ADR-007` confirmation) and wait for owner OK before coding.
+1. Optionally merge `feat/t-15-mock-providers` into `main` (or branch `T-16` off it).
+2. Present **`T-16` plan** (`SmtpEmailProvider` against Mailpit + explicit **`aiosmtplib`** approval gate) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).
