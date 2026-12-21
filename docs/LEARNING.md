@@ -141,6 +141,11 @@
 - **Mistake:** None — clean first-try green (`190 passed`, 90 files typed).
 - **Next time:** Decrypt `webhook_endpoints.secret_ciphertext` strictly in-memory inside `delivery_worker.py` right before `provider.send()` in `T-25`.
 
+### 2026-12-21 — T-25 Dev `webhook-sink` & `worker-webhook` Compose Service
+- **Learned:** Mounting `./scripts:/app/scripts:ro` keeps dev fault-injection receivers out of the production `Dockerfile` image, and running the sink on an ephemeral `127.0.0.1` `uvicorn` socket tests real HTTP, SSRF dev allow-list, `decrypt_secret`, and `HMAC-SHA256` verification end-to-end.
+- **Mistake:** Loading a `@dataclass` module with `from __future__ import annotations` via `importlib.util.spec_from_file_location` requires registering `sys.modules[spec.name] = module` before `exec_module`; also `order.created` has no webhook rule (`payment.completed` does) and `RETRYING` must transition through `QUEUED` before `SENDING`.
+- **Next time:** Verify dual preference re-checks and per-endpoint webhook rate limits across 2 concurrent workers in `T-26`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

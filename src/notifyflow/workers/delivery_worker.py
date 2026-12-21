@@ -1,7 +1,7 @@
-"""Generic per-channel delivery worker for email, sms, and push.
+"""Generic per-channel delivery worker for email, sms, push, and webhook.
 
 Integrates non-blocking retry scheduling (next_retry_at), HTTP/error classification,
-DLQ emission, and SENDING crash-recovery reclaim (T-17, T-20, FR-9, FR-11, FR-12, FR-14, FR-15).
+DLQ emission, and SENDING crash-recovery reclaim (T-17, T-20, T-25, FR-9/11/12/14/15/16).
 
 Run with:
     python -m notifyflow.workers.delivery_worker --channel email
@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import contextlib
+import json
 import logging
 import os
 import random
@@ -19,7 +20,7 @@ import socket
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Literal
+from typing import Any, Literal
 
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -27,7 +28,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from notifyflow.core.clock import utc_now
 from notifyflow.core.config import Settings, get_settings
 from notifyflow.core.ids import generate_id
-from notifyflow.db.models import DeliveryAttempt, Event, Notification, Template
+from notifyflow.core.security import decrypt_secret
+from notifyflow.db.models import DeliveryAttempt, Event, Notification, Template, WebhookEndpoint
 from notifyflow.db.redis import create_redis_client
 from notifyflow.db.session import create_engine, create_session_factory
 from notifyflow.notifications.preferences import should_deliver_notification
@@ -40,6 +42,7 @@ from notifyflow.providers.base import ChannelProvider, DeliveryRequest
 from notifyflow.providers.email import MockEmailProvider, SmtpEmailProvider
 from notifyflow.providers.push import MockPushProvider
 from notifyflow.providers.sms import MockSmsProvider
+from notifyflow.providers.webhook import HttpWebhookProvider
 from notifyflow.reliability.dlq import DLQ_STREAM, push_to_dlq
 from notifyflow.reliability.rate_limit import (
     RedisRateLimiter,
@@ -58,7 +61,7 @@ from notifyflow.workers.base import (
 logger = logging.getLogger(__name__)
 
 OutcomeKind = Literal["delivered", "skipped", "cancelled", "retrying", "dead_letter"]
-SupportedWorkerChannel = Literal["email", "sms", "push"]
+SupportedWorkerChannel = Literal["email", "sms", "push", "webhook"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,6 +85,7 @@ async def process_delivery(
     rate_limiter: RedisRateLimiter | None = None,
     provider_rate_limit_per_min: int | None = None,
     webhook_rate_limit_per_min: int | None = None,
+    webhook_encryption_key: str = "",
     dlq_stream: str = DLQ_STREAM,
     stream_maxlen: int = 100_000,
     retry_base_delay: float = 2.0,
@@ -109,24 +113,43 @@ async def process_delivery(
         if current_status in TERMINAL_STATES or current_status is NotificationStatus.DEAD_LETTER:
             return DeliveryOutcome(notification_id=notification_id, outcome="skipped")
 
-        if current_status is not NotificationStatus.SENDING:
-            if notification.user_id is not None and not await should_deliver_notification(
+        if (
+            current_status is not NotificationStatus.SENDING
+            and notification.user_id is not None
+            and not await should_deliver_notification(
                 session,
                 notification.user_id,
                 notification.channel,
                 notification.category,
                 policy=preference_policy,
-            ):
-                new_status = transition_status(
+            )
+        ):
+            new_status = transition_status(
+                current_status,
+                NotificationStatus.CANCELLED,
+                notification_id=notification_id,
+            )
+            notification.status = new_status.value
+            notification.status_reason = "suppressed_by_preference"
+            notification.updated_at = utc_now()
+            return DeliveryOutcome(notification_id=notification_id, outcome="cancelled")
+
+        endpoint: WebhookEndpoint | None = None
+        if notification.channel == "webhook":
+            if notification.webhook_endpoint_id is not None:
+                endpoint = await session.get(WebhookEndpoint, notification.webhook_endpoint_id)
+            if endpoint is None or not endpoint.active:
+                cancelled_status = transition_status(
                     current_status,
                     NotificationStatus.CANCELLED,
                     notification_id=notification_id,
                 )
-                notification.status = new_status.value
-                notification.status_reason = "suppressed_by_preference"
+                notification.status = cancelled_status.value
+                notification.status_reason = "webhook_endpoint_inactive"
                 notification.updated_at = utc_now()
                 return DeliveryOutcome(notification_id=notification_id, outcome="cancelled")
 
+        if current_status is not NotificationStatus.SENDING:
             sending_status = transition_status(
                 current_status,
                 NotificationStatus.SENDING,
@@ -146,60 +169,102 @@ async def process_delivery(
         attempt_number = notification.attempt_count + 1
         max_attempts = notification.max_attempts
         event_id = notification.event_id
+        event_type = event.event_type if event is not None else ""
+        event_occurred_at = event.occurred_at.isoformat() if event is not None else ""
         channel = notification.channel
         recipient = notification.recipient
         webhook_endpoint_id = notification.webhook_endpoint_id
+        webhook_secret_ciphertext = endpoint.secret_ciphertext if endpoint is not None else None
+        effective_webhook_rl = (
+            webhook_rate_limit_per_min
+            if webhook_rate_limit_per_min is not None
+            else (endpoint.rate_limit_per_min if endpoint is not None else None)
+        )
         event_payload = dict(event.payload) if event is not None else {}
         template_subject = template.subject if template is not None else None
         template_body = template.body if template is not None else None
 
-    # --- Render template outside DB lock ---
-    if template_body is None:
-        return await _record_template_failure(
-            session_factory,
-            notification_id=notification_id,
-            event_id=event_id,
-            channel=channel,
-            recipient=recipient,
-            attempt_number=attempt_number,
-            provider_name=provider.name,
-            started_at=started_at,
-            error_message="Missing pinned template for notification.",
-            redis_client=redis_client,
-            dlq_stream=dlq_stream,
-            stream_maxlen=stream_maxlen,
+    # --- Build payload / render template outside DB lock ---
+    request_metadata: dict[str, Any] = {}
+    if channel == "webhook":
+        if webhook_secret_ciphertext is None or not webhook_encryption_key:
+            return await _record_template_failure(
+                session_factory,
+                notification_id=notification_id,
+                event_id=event_id,
+                channel=channel,
+                recipient=recipient,
+                attempt_number=attempt_number,
+                provider_name=provider.name,
+                started_at=started_at,
+                error_message="Missing webhook signing secret or encryption key.",
+                redis_client=redis_client,
+                dlq_stream=dlq_stream,
+                stream_maxlen=stream_maxlen,
+            )
+        signing_secret = decrypt_secret(webhook_secret_ciphertext, webhook_encryption_key)
+        rendered_subject: str | None = None
+        rendered_body = json.dumps(
+            {
+                "event_id": event_id,
+                "event_type": event_type,
+                "occurred_at": event_occurred_at,
+                "payload": event_payload,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
         )
+        request_metadata = {
+            "signing_secret": signing_secret,
+            "webhook_endpoint_id": webhook_endpoint_id or "",
+        }
+    else:
+        if template_body is None:
+            return await _record_template_failure(
+                session_factory,
+                notification_id=notification_id,
+                event_id=event_id,
+                channel=channel,
+                recipient=recipient,
+                attempt_number=attempt_number,
+                provider_name=provider.name,
+                started_at=started_at,
+                error_message="Missing pinned template for notification.",
+                redis_client=redis_client,
+                dlq_stream=dlq_stream,
+                stream_maxlen=stream_maxlen,
+            )
 
-    try:
-        rendered_subject, rendered_body = render_notification_template(
-            subject=template_subject,
-            body=template_body,
-            context=event_payload,
-            channel=channel,
-        )
-    except TemplateRenderError as exc:
-        return await _record_template_failure(
-            session_factory,
-            notification_id=notification_id,
-            event_id=event_id,
-            channel=channel,
-            recipient=recipient,
-            attempt_number=attempt_number,
-            provider_name=provider.name,
-            started_at=started_at,
-            error_message=f"{exc.code}: {exc.message}",
-            redis_client=redis_client,
-            dlq_stream=dlq_stream,
-            stream_maxlen=stream_maxlen,
-        )
+        try:
+            rendered_subject, rendered_body = render_notification_template(
+                subject=template_subject,
+                body=template_body,
+                context=event_payload,
+                channel=channel,
+            )
+        except TemplateRenderError as exc:
+            return await _record_template_failure(
+                session_factory,
+                notification_id=notification_id,
+                event_id=event_id,
+                channel=channel,
+                recipient=recipient,
+                attempt_number=attempt_number,
+                provider_name=provider.name,
+                started_at=started_at,
+                error_message=f"{exc.code}: {exc.message}",
+                redis_client=redis_client,
+                dlq_stream=dlq_stream,
+                stream_maxlen=stream_maxlen,
+            )
 
     # --- Atomic rate limit check (do NOT burn attempt_count if throttled) ---
     if rate_limiter is not None:
         checks: list[tuple[str, int]] = []
         if provider_rate_limit_per_min is not None:
             checks.append((provider_rate_limit_key(provider.name), provider_rate_limit_per_min))
-        if webhook_endpoint_id is not None and webhook_rate_limit_per_min is not None:
-            checks.append((webhook_rate_limit_key(webhook_endpoint_id), webhook_rate_limit_per_min))
+        if webhook_endpoint_id is not None and effective_webhook_rl is not None:
+            checks.append((webhook_rate_limit_key(webhook_endpoint_id), effective_webhook_rl))
         for rl_key, limit in checks:
             decision = await rate_limiter.check(rl_key, limit=limit, window_seconds=60.0)
             if not decision.allowed:
@@ -219,6 +284,7 @@ async def process_delivery(
         subject=rendered_subject,
         body=rendered_body,
         idempotency_key=notification_id,
+        metadata=request_metadata,
     )
     t0 = time.monotonic()
     result = await provider.send(request)
@@ -441,6 +507,13 @@ def build_default_provider(channel: SupportedWorkerChannel, settings: Settings) 
         )
     if channel == "sms":
         return MockSmsProvider()
+    if channel == "webhook":
+        return HttpWebhookProvider(
+            app_env=settings.app_env,
+            allowed_private_hosts=settings.allowed_private_hosts_set,
+            timeout_seconds=settings.webhook_timeout_seconds,
+            max_retry_delay_seconds=settings.retry_max_delay_seconds,
+        )
     return MockPushProvider()
 
 
@@ -488,6 +561,7 @@ async def run_delivery_worker(channel: SupportedWorkerChannel) -> None:
                 redis_client=redis_client,
                 rate_limiter=rate_limiter,
                 provider_rate_limit_per_min=provider_rl,
+                webhook_encryption_key=settings.webhook_secret_encryption_key,
                 stream_maxlen=settings.redis_stream_maxlen,
                 retry_base_delay=settings.retry_base_delay_seconds,
                 retry_max_delay=settings.retry_max_delay_seconds,
@@ -516,7 +590,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--channel",
         required=True,
-        choices=("email", "sms", "push"),
+        choices=("email", "sms", "push", "webhook"),
         help="Channel stream to consume.",
     )
     return parser.parse_args()

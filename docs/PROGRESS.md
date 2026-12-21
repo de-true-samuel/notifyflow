@@ -163,8 +163,16 @@
   - Implemented `src/notifyflow/providers/webhook.py` (`HttpWebhookProvider` with `asyncio.to_thread(validate_webhook_url)`, all 7 signed headers, `follow_redirects=False`, `Retry-After` parsing, status classification) and wired active scoped/global `webhook_endpoints` fan-out in `src/notifyflow/events/processor.py`.
   - Verified: `190 passed in 44.52s`, `ruff check`, `ruff format --check` (121 files), `mypy src tests scripts/create_api_key.py` (90 files).
 
+- **T-25 (Dev `webhook-sink` Receiver & `worker-webhook` Compose Service — complete):**
+  - Merged `feat/t-24-webhook-provider` into `main` (fast-forward) and pushed `origin/main` (`4fd3023`); branched `feat/t-25-webhook-sink`.
+  - No new dependencies added.
+  - Added `scripts/webhook_sink.py` (controllable FastAPI receiver on `:8090` with `POST /webhook`, `POST /admin/mode`, `GET`/`DELETE /admin/received`, `GET /health`, and HMAC verification via `verify_webhook_signature`).
+  - Wired `--channel webhook` in `src/notifyflow/workers/delivery_worker.py` (loads `WebhookEndpoint` in TX 1, cancels inactive endpoints as `webhook_endpoint_inactive`, serializes canonical JSON envelope skipping Jinja2, decrypts `secret_ciphertext` strictly in memory via `decrypt_secret`, applies per-endpoint `rate_limit_per_min`, uses `HttpWebhookProvider`).
+  - Added `worker-webhook` and `webhook-sink` (`profiles: ["dev", "test"]`, mounting `./scripts:/app/scripts:ro`) to `docker-compose.yml`.
+  - Verified: `193 passed in 47.09s` (full suite incl. real in-process `uvicorn` E2E webhook `200`, `503` → retry → `DEAD_LETTER` + DLQ, and deactivated-endpoint cancel tests), `docker compose --profile dev config -q`, `ruff check .`, `ruff format --check .` (123 files), `mypy src tests scripts/create_api_key.py scripts/webhook_sink.py` (92 files).
+
 ## In Progress
-- None (`T-24` closed; awaiting owner OK on `T-25` plan before coding `scripts/webhook_sink.py`, webhook delivery support in `delivery_worker.py`, and `worker-webhook` Compose service).
+- None (`T-25` closed; awaiting owner OK on `T-26` plan before verifying webhook per-endpoint rate limits across 2 worker instances and pre-send preference re-checks).
 
 ## Decisions Made (Confirmed by Owner)
 - **`ADR-001` / `OQ-1`:** Python `3.12`, FastAPI + Pydantic v2 + SQLAlchemy 2.x (async) + `asyncpg` + Alembic + PostgreSQL 16 + Redis 7 + `uv` + `ruff` + `mypy` + `pytest`.
@@ -191,8 +199,8 @@
 - Host Windows service `postgresql-x64-18` is set to `Automatic` startup — if the machine reboots, stop it again (or switch to `Manual`) before starting Compose on `5432`.
 
 ## Next Steps
-1. Optionally merge `feat/t-24-webhook-provider` into `main` (or branch `T-25` off it).
-2. Present **`T-25` plan** (`scripts/webhook_sink.py`, webhook secret decryption + JSON payload in `delivery_worker.py`, `worker-webhook` & `webhook-sink` in Compose, E2E test) and wait for owner OK before coding.
+1. Merge `feat/t-25-webhook-sink` into `main` (fast-forward) and branch `feat/t-26-webhook-rl-prefs` off `main`.
+2. Present **`T-26` plan** (dual preference re-check + per-endpoint webhook rate limit across 2 concurrent worker instances) and wait for owner OK before coding.
 
 ## Gotchas for Next Session
 - Always import as `notifyflow.*` (never `src.notifyflow.*`).
