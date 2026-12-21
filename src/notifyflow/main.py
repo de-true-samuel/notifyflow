@@ -1,8 +1,9 @@
-"""FastAPI application factory and entrypoint."""
+"""FastAPI application factory, lifespan resource management, and entrypoint."""
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 
@@ -11,15 +12,44 @@ from notifyflow.api.routes.health import router as health_router
 from notifyflow.core.config import Settings, get_settings
 from notifyflow.core.errors import register_exception_handlers
 from notifyflow.core.ids import generate_id
+from notifyflow.db.redis import check_redis_health, create_redis_client
+from notifyflow.db.session import check_db_health, create_engine, create_session_factory
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Create and configure a FastAPI application instance."""
     resolved_settings = settings if settings is not None else get_settings()
 
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        engine = create_engine(resolved_settings)
+        session_factory = create_session_factory(engine)
+        redis_client = create_redis_client(resolved_settings)
+
+        timeout = resolved_settings.health_check_timeout_seconds
+
+        async def _db_check() -> bool:
+            return await check_db_health(engine, timeout_seconds=timeout)
+
+        async def _redis_check() -> bool:
+            return await check_redis_health(redis_client, timeout_seconds=timeout)
+
+        app.state.db_engine = engine
+        app.state.db_session_factory = session_factory
+        app.state.redis_client = redis_client
+        app.state.db_health_check = _db_check
+        app.state.redis_health_check = _redis_check
+
+        try:
+            yield
+        finally:
+            await redis_client.aclose()
+            await engine.dispose()
+
     app = FastAPI(
         title=resolved_settings.app_name,
         version=__version__,
+        lifespan=lifespan,
     )
     app.state.settings = resolved_settings
 

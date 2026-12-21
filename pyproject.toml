@@ -9,9 +9,12 @@ description = "Event-driven notification platform (FastAPI + PostgreSQL + Redis 
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "asyncpg",
     "fastapi",
-    "uvicorn[standard]",
     "pydantic-settings",
+    "redis",
+    "sqlalchemy[asyncio]",
+    "uvicorn[standard]",
 ]
 
 [dependency-groups]
@@ -19,6 +22,7 @@ dev = [
     "httpx2",
     "mypy",
     "pytest",
+    "pytest-asyncio",
     "ruff",
 ]
 
@@ -28,6 +32,8 @@ packages = ["src/notifyflow"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra -q"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 markers = [
     "unit: fast pure unit tests without DB or Redis",
     "integration: tests requiring real PostgreSQL and Redis",
@@ -49,6 +55,7 @@ indent-style = "space"
 [tool.mypy]
 python_version = "3.12"
 mypy_path = "src"
+explicit_package_bases = true
 warn_return_any = true
 warn_unused_configs = true
 warn_unused_ignores = true

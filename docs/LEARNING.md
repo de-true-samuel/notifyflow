@@ -26,6 +26,11 @@
 - **Mistake:** Initially missed a `starlette` deprecation warning (`httpx` vs `httpx2`) until `uv sync` pulled `starlette 1.11.2`.
 - **Next time:** Present planned changes and decisions upfront before starting every new `T-x`, and keep verifying resolved package versions from `uv` instead of assuming.
 
+### 2026-12-21 — T-2 Docker Compose Stack & GET /ready
+- **Learned:** Injecting readiness check callables via `app.state` + FastAPI `Depends` keeps `api/routes/` free of `sqlalchemy`/`redis` imports while making `503` unit tests trivial without mocks or running containers.
+- **Mistake:** Having `test_ready.py` in both `tests/unit/` and `tests/integration/` broke `mypy` until `explicit_package_bases = true` was enabled in `pyproject.toml`.
+- **Next time:** Check Windows service permissions before assuming ports can be freed non-elevated; also keep `asyncio_default_fixture_loop_scope = "function"` explicit for `pytest-asyncio`.
+
 <!-- Copy this template after each coding session:
 ### YYYY-MM-DD — T-x <title>
 - **Learned:**

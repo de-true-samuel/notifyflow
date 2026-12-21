@@ -26,6 +26,19 @@ class Settings(BaseSettings):
     log_format: Literal["json", "text"] = "json"
     max_event_payload_bytes: int = 65536
 
+    # PostgreSQL (T-2)
+    database_url: str = (
+        "postgresql+asyncpg://notifyflow:notifyflow_dev_password@localhost:5432/notifyflow"
+    )
+    db_pool_size: int = 10
+    db_max_overflow: int = 20
+
+    # Redis (T-2)
+    redis_url: str = "redis://localhost:6379/0"
+
+    # Health probes (T-2)
+    health_check_timeout_seconds: float = 2.0
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:

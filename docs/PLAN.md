@@ -54,7 +54,7 @@ Never cut core reliability or security to rush stretch features. Cut in reverse 
 - **Out of scope:** DB, Redis, Docker, auth, events.
 - **Verify:** `uv run pytest && uv run ruff check . && uv run ruff format --check . && uv run mypy src tests`
 
-#### T-2: Docker Compose Stack (PostgreSQL, Redis, Mailpit) & `GET /ready`
+- [~] **T-2: Docker Compose Stack (PostgreSQL, Redis, Mailpit) & `GET /ready`** *(code/unit/build/redis/mailpit verified; live PG + `/ready 200` pending stop of host `postgresql-x64-18` service on port `5432`)*
 - **Implements:** `NFR-9`
 - **Depends on:** `T-1`, `ADR-002`
 - **Goal:** One-command local infra with working readiness probe checking PG and Redis.
